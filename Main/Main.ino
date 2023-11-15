@@ -102,11 +102,13 @@ void setup(){
 }
 
 void loop(){
+// calculate frequency
   freq = 40000000.00 / PeriodCount;                                         // calculate frequency
-//  Serial.print("Frequency   "); Serial.println(Freq, 0);
-//  delay(250);
 
 //=======================================
+
+//  Serial.print("TPS: ");
+//  Serial.println(digitalRead(TPS_PIN));
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
@@ -116,9 +118,6 @@ void loop(){
         //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
 
         // Uncomment to view values
-        Serial.print("TPS: ");
-        Serial.print(TPS_State);
-        Serial.print(", ");
         Serial.print("inputFreq: ");
         Serial.print(input);
         Serial.print(", ");
@@ -129,5 +128,8 @@ void loop(){
         Serial.println(output);
       }
     }
+  }
+  else{
+    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
   }
 }
