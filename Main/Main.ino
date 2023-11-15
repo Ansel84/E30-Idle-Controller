@@ -37,12 +37,11 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 
 // TPS Input pin
 const int TPS_PIN = 23;
-int TPS_State = 0;
-
 
 // PID output pin
 const int OUTPUT_PIN = 21;
-// PID
+
+// PID parameters definitions
 double input;         // freq is input
 double output = 100;  // output is PWM
 double kp, ki, kd;
@@ -108,10 +107,7 @@ void loop(){
 //  delay(250);
 
 //=======================================
-  //
-  TPS_State = digitalRead(TPS_PIN);
-
-  if(TPS_State == HIGH){
+  if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
       input = freq;
