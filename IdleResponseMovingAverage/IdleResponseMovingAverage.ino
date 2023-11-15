@@ -103,7 +103,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 35;      // target idle of 35 Hz
+  setpoint = 35;                                                    // target idle of 35 Hz
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -118,8 +118,8 @@ void setup(){
 }
 
 void loop(){
-// calculate frequency
-  freq = 40000000.00 / PeriodCount;                                         // calculate frequency
+  // calculate frequency
+  freq = 40000000.00 / PeriodCount;                                 // calculate frequency
 
   // moving average calculation
   outputSamples[index] = output;
