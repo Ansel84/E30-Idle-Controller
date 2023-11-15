@@ -108,7 +108,7 @@ void loop(){
 //  delay(250);
 
 //=======================================
-  // 
+  //
   TPS_State = digitalRead(TPS_PIN);
 
   if(TPS_State == HIGH){
@@ -118,7 +118,7 @@ void loop(){
       if(idlePID.Compute()){
         ledcWrite(PWM1_Ch, output);
         //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
-  
+
         // Uncomment to view values
         Serial.print("TPS: ");
         Serial.print(TPS_State);
