@@ -1,10 +1,10 @@
 /*
   This program takes in an RPM signal from a distributor and applies a PID controller
-  to modulate the idle speed of the vehicle through an electronic valve. The valve is
+  to modulate the idle speed of the vehicle via avariable solenoid valve. The valve is
   controlled by the output PWM signal.
 
   Frequency meter source:
-  Measures the frequency of a square wave appliet to a digital input
+  Measures the frequency of a square wave applied to a digital input
   Uses a free running timer/counter for the period measurement
   by: rodmcm
   date: 25/7/2018
@@ -47,6 +47,11 @@ double output = 100;  // output is PWM
 double kp, ki, kd;
 double setpoint;
 
+// moving average
+double outputSamples[10];
+double avgValvePos = 120;                         // initialize average valve position to half open
+int sample = 0;
+
 //==============Functions================
 // Interrupt
 void IRAM_ATTR handleInterrupt()
@@ -54,6 +59,18 @@ void IRAM_ATTR handleInterrupt()
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
+}
+
+// moving average
+double movingAverage(double input[], int windowSize){
+  int i = 0;
+  double sum = 0;
+
+  for (i = 0; i < windowSize; i++) {
+    sum += input[i];
+  }
+
+  return sum / windowSize;
 }
 
 //=========create PID instance===========
@@ -87,7 +104,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 35;      // target idle of 35 Hz
+  setpoint = 35;                                                    // target idle of 35 Hz
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -102,20 +119,27 @@ void setup(){
 }
 
 void loop(){
-// calculate frequency
-  freq = 40000000.00 / PeriodCount;                                         // calculate frequency
+  // calculate frequency
+  freq = 40000000.00 / PeriodCount;                                 // calculate frequency
 
-//=======================================
+  // moving average calculation
+  outputSamples[sample] = output;
+  avgValvePos = movingAverage(outputSamples, 10);
 
-//  Serial.print("TPS: ");
-//  Serial.println(digitalRead(TPS_PIN));
+  // update sample for next loop
+  if(sample < 10){
+    sample++;
+  }
+  else{
+    sample = 0;
+  }
+
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);
-        //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
+        ledcWrite(PWM1_Ch, output);                                 // set the output pin to the PWM value determined by the output variable
 
         // Uncomment to view values
         Serial.print("inputFreq: ");
@@ -128,8 +152,11 @@ void loop(){
         Serial.println(output);
       }
     }
+    else{ // rev down state
+      ledcWrite(PWM1_Ch, avgValvePos); // hold this value for x amount of time before re enabling PID
+    }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, -0.667 * freq + 143.33);                                         // set output to a set value when the throttle is pressed (TPS is off)
   }
 }
