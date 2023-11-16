@@ -153,6 +153,9 @@ void loop(){
       }
     }
   }
+  elseif(digitalRead(TPS_PIN) == HIGH && freq > 100){
+    ledcWrite(PWM1_Ch, avgValvePos); // this needs to be able to override the if statement above for a short period of time. 
+  }
   else{
     ledcWrite(PWM1_Ch, 120);                                         // set output to a set value when the throttle is pressed (TPS is off)
   }
