@@ -1,6 +1,6 @@
 /*
   This program takes in an RPM signal from a distributor and applies a PID controller
-  to modulate the idle speed of the vehicle through an electronic valve. The valve is
+  to modulate the idle speed of the vehicle via avariable solenoid valve. The valve is
   controlled by the output PWM signal.
 
   Frequency meter source:
@@ -47,8 +47,9 @@ double output = 100;  // output is PWM
 double kp, ki, kd;
 double setpoint;
 
-//moving average
+// moving average
 double outputSamples[10];
+double avgValvePos = 120;                         // initialize average valve position to half open
 int sample = 0;
 
 //==============Functions================
@@ -123,7 +124,7 @@ void loop(){
 
   // moving average calculation
   outputSamples[sample] = output;
-  double avgValvePos = movingAverage(outputSamples, 10);
+  avgValvePos = movingAverage(outputSamples, 10);
 
   // update sample for next loop
   if(sample < 10){
@@ -133,14 +134,12 @@ void loop(){
     sample = 0;
   }
 
-
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);
-        //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
+        ledcWrite(PWM1_Ch, output);                                 // set the output pin to the PWM value determined by the output variable
 
         // Uncomment to view values
         Serial.print("inputFreq: ");
@@ -155,6 +154,6 @@ void loop(){
     }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, 120);                                         // set output to a set value when the throttle is pressed (TPS is off)
   }
 }
