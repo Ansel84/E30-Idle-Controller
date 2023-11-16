@@ -152,12 +152,11 @@ void loop(){
         Serial.println(output);
       }
     }
-  }
-  elseif(digitalRead(TPS_PIN) == HIGH && freq > 100){
-    ledcWrite(PWM1_Ch, avgValvePos); // this needs to be able to override the if statement above for a short period of time.
-    // delay(100); // this might be able to snap it back to idle
+    else{ // rev down state
+      ledcWrite(PWM1_Ch, avgValvePos); // hold this value for x amount of time before re enabling PID
+    }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                         // set output to a set value when the throttle is pressed (TPS is off)
+    ledcWrite(PWM1_Ch, -0.667 * freq + 143.33);                                         // set output to a set value when the throttle is pressed (TPS is off)
   }
 }
