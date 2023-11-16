@@ -4,7 +4,7 @@
   controlled by the output PWM signal.
 
   Frequency meter source:
-  Measures the frequency of a square wave appliet to a digital input
+  Measures the frequency of a square wave applied to a digital input
   Uses a free running timer/counter for the period measurement
   by: rodmcm
   date: 25/7/2018
@@ -49,7 +49,7 @@ double setpoint;
 
 //moving average
 double outputSamples[10];
-int index = 0;
+int sample = 0;
 
 //==============Functions================
 // Interrupt
@@ -122,15 +122,15 @@ void loop(){
   freq = 40000000.00 / PeriodCount;                                 // calculate frequency
 
   // moving average calculation
-  outputSamples[index] = output;
-  double movingAverage = movingAverage(outputSamples, 10);
+  outputSamples[sample] = output;
+  double avgValvePos = movingAverage(outputSamples, 10);
 
-  // update index for next loop
-  if(index < 10){
-    index++;
+  // update sample for next loop
+  if(sample < 10){
+    sample++;
   }
   else{
-    index = 0;
+    sample = 0;
   }
 
 
