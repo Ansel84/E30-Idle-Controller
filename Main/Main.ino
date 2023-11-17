@@ -105,27 +105,39 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;                                         // calculate frequency
 
-//=======================================
-
-//  Serial.print("TPS: ");
-//  Serial.println(digitalRead(TPS_PIN));
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);
-        //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
+        if(abs(input - setpoint) / setpoint <= 0.1){
+          idlePID.SetTunings(kp, ki, kd);
+          ledcWrite(PWM1_Ch, output);
 
-        // Uncomment to view values
-        Serial.print("inputFreq: ");
-        Serial.print(input);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+          // Uncomment to view values
+          Serial.print("inputFreq: ");
+          Serial.print(input);
+          Serial.print(", ");
+          Serial.print("setpoint: ");
+          Serial.print(setpoint);
+          Serial.print(", ");
+          Serial.print("PWMout: ");
+          Serial.println(output);
+        }
+        else{
+          idlePID.SetTunings(kp, 0.00000001, kd);
+          ledcWrite(PWM1_Ch, output);
+
+          // Uncomment to view values
+          Serial.print("inputFreq: ");
+          Serial.print(input);
+          Serial.print(", ");
+          Serial.print("setpoint: ");
+          Serial.print(setpoint);
+          Serial.print(", ");
+          Serial.print("PWMout: ");
+          Serial.println(output);
+        }
       }
     }
   }
