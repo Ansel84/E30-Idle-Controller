@@ -4,7 +4,7 @@
   controlled by the output PWM signal.
 
   Frequency meter source:
-  Measures the frequency of a square wave appliet to a digital input
+  Measures the frequency of a square wave applied to a digital input
   Uses a free running timer/counter for the period measurement
   by: rodmcm
   date: 25/7/2018
