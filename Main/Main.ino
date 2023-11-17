@@ -73,8 +73,6 @@ void setup(){
   timerStart(timer);                                                  // starts the timer
 
   // =============PID setup===============
-//  pinMode(OUTPUT_PIN, OUTPUT);
-
   ledcAttachPin(OUTPUT_PIN, PWM1_Ch);
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
 
@@ -95,8 +93,6 @@ void setup(){
   // Set PID values
   idlePID.SetTunings(kp, ki, kd);
 
-//  analogWrite(OUTPUT_PIN, 21);
-
 // Setup for tps signal pin
   pinMode(TPS_PIN, INPUT);
 }
@@ -105,17 +101,12 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;                                         // calculate frequency
 
-//=======================================
-
-//  Serial.print("TPS: ");
-//  Serial.println(digitalRead(TPS_PIN));
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);
-        //  analogWrite(OUTPUT_PIN, output);                                  // set the output pin to the PWM value determined by the output variable
+        ledcWrite(PWM1_Ch, output);                                         // set the output pin to the PWM value determined by the output variable
 
         // Uncomment to view values
         Serial.print("inputFreq: ");
