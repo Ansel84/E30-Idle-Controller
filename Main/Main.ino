@@ -93,7 +93,7 @@ void setup(){
   idlePID.SetMode(AUTOMATIC);
 
   // Set PID values
-  idlePID.SetTunings(kp, ki, kd);
+  //idlePID.SetTunings(kp, ki, kd);
 
 //  analogWrite(OUTPUT_PIN, 21);
 
@@ -110,13 +110,14 @@ void loop(){
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
+        // if error is less than 0.1, introduce ki term to flatten response
         if(abs(input - setpoint) / setpoint <= 0.1){
           idlePID.SetTunings(kp, ki, kd);
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
           Serial.print("inputFreq: ");
-          Serial.print(input);
+          Serial.print(freq);
           Serial.print(", ");
           Serial.print("setpoint: ");
           Serial.print(setpoint);
@@ -124,13 +125,14 @@ void loop(){
           Serial.print("PWMout: ");
           Serial.println(output);
         }
+        // if error is greater than 0.1, take out ki term to improve response time
         else{
-          idlePID.SetTunings(kp, 0.00000001, kd);
+          idlePID.SetTunings(kp, ki = 0.00000001, kd);
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
           Serial.print("inputFreq: ");
-          Serial.print(input);
+          Serial.print(freq);
           Serial.print(", ");
           Serial.print("setpoint: ");
           Serial.print(setpoint);
