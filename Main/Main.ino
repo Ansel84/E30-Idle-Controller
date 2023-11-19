@@ -153,8 +153,8 @@ void loop(){
       }
     }
     else{ // rev down state
-//      output = avgValvePos;                                         // set the output value to the last known idle position
-//      ledcWrite(PWM1_Ch, output);
+     output = avgValvePos;                                         // set the output value to the last known idle position
+     ledcWrite(PWM1_Ch, output);
     }
   }
   else{
