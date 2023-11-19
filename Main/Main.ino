@@ -43,7 +43,7 @@ const int OUTPUT_PIN = 21;
 
 // PID parameters definitions
 double input;         // freq is input
-double output = 100;  // output is PWM
+double output = 120;  // output is PWM
 double kp, ki, kd;
 double setpoint;
 
