@@ -43,7 +43,7 @@ const int OUTPUT_PIN = 21;
 
 // PID parameters definitions
 double input;         // freq is input
-double output = 100;  // output is PWM
+double output = 120;  // output is PWM
 double kp, ki, kd;
 double setpoint;
 
@@ -73,7 +73,7 @@ void setup(){
   timerStart(timer);                                                  // starts the timer
 
   // =============PID setup===============
-//  pinMode(OUTPUT_PIN, OUTPUT);
+  //  pinMode(OUTPUT_PIN, OUTPUT);
 
   ledcAttachPin(OUTPUT_PIN, PWM1_Ch);
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
@@ -95,9 +95,7 @@ void setup(){
   // Set PID values
   //idlePID.SetTunings(kp, ki, kd);
 
-//  analogWrite(OUTPUT_PIN, 21);
-
-// Setup for tps signal pin
+  // Setup for tps signal pin
   pinMode(TPS_PIN, INPUT);
 }
 
@@ -112,7 +110,7 @@ void loop(){
       if(idlePID.Compute()){
         // if error is less than set error, change k terms to flatten response
         if(abs(input - setpoint) / setpoint <= 0.3){
-          //idlePID.SetTunings(kp, ki = 0, kd);
+          //idlePID.SetTunings(kp, ki = 0, kd); // eliminates integral windup
           idlePID.SetTunings(kp, ki, kd);
           ledcWrite(PWM1_Ch, output);
 
