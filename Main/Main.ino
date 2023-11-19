@@ -112,7 +112,7 @@ void loop(){
       if(idlePID.Compute()){
         // if error is less than set error, change k terms to flatten response
         if(abs(input - setpoint) / setpoint <= 0.3){
-          idlePID.SetTunings(kp, ki = 0, kd);
+          //idlePID.SetTunings(kp, ki = 0, kd);
           idlePID.SetTunings(kp, ki, kd);
           ledcWrite(PWM1_Ch, output);
 
@@ -128,7 +128,7 @@ void loop(){
         }
         // if error is greater than set error, change k terms to improve response time
         else{
-          idlePID.SetTunings(kp, ki = 5, kd);
+          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
