@@ -110,8 +110,8 @@ void loop(){
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        // if error is less than 0.1, introduce ki term to flatten response
-        if(abs(input - setpoint) / setpoint <= 0.1){
+        // if error is less than set error, change k terms to flatten response
+        if(abs(input - setpoint) / setpoint <= 0.3){
           idlePID.SetTunings(kp, ki = 0, kd);
           idlePID.SetTunings(kp, ki, kd);
           ledcWrite(PWM1_Ch, output);
@@ -126,7 +126,7 @@ void loop(){
           Serial.print("PWMout: ");
           Serial.println(output);
         }
-        // if error is greater than 0.1, take out ki term to improve response time
+        // if error is greater than set error, change k terms to improve response time
         else{
           idlePID.SetTunings(kp, ki = 5, kd);
           ledcWrite(PWM1_Ch, output);
