@@ -81,13 +81,13 @@ void setup(){
   // PID parameters
   kp = 1.3;
   ki = 2.65;
-  kd = 0.1;
+  kd = 0;
 
   // first working numbers
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 35;      // target idle of 35 Hz
+  setpoint = 38;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -112,6 +112,7 @@ void loop(){
       if(idlePID.Compute()){
         // if error is less than 0.1, introduce ki term to flatten response
         if(abs(input - setpoint) / setpoint <= 0.1){
+          idlePID.SetTunings(kp, ki = 0, kd);
           idlePID.SetTunings(kp, ki, kd);
           ledcWrite(PWM1_Ch, output);
 
@@ -127,7 +128,7 @@ void loop(){
         }
         // if error is greater than 0.1, take out ki term to improve response time
         else{
-          idlePID.SetTunings(kp, ki = 0.00000001, kd);
+          idlePID.SetTunings(kp, ki = 5, kd);
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
