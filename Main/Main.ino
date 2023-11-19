@@ -153,10 +153,11 @@ void loop(){
       }
     }
     else{ // rev down state
-      ledcWrite(PWM1_Ch, avgValvePos); // hold this value for x amount of time before re enabling PID
+//      output = avgValvePos;                                         // set the output value to the last known idle position
+//      ledcWrite(PWM1_Ch, output);
     }
   }
   else{
-    ledcWrite(PWM1_Ch, -0.667 * freq + 143.33);                                         // set output to a set value when the throttle is pressed (TPS is off)
+    ledcWrite(PWM1_Ch, 120);                                         // set output to a set value when the throttle is pressed (TPS is off)
   }
 }
