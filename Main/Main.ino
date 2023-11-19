@@ -139,7 +139,7 @@ void loop(){
     if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);                                 // set the output pin to the PWM value determined by the output variable
+        ledcWrite(PWM1_Ch, output);                                 // set the output pin to the PWM value determined by the PID loop
 
         // Uncomment to view values
         Serial.print("inputFreq: ");
