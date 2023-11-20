@@ -87,7 +87,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 38;      // target idle
+  setpoint = 35;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -139,6 +139,12 @@ void loop(){
           Serial.print("PWMout: ");
           Serial.println(output);
         }
+      }
+      // if freq > 100 and tps is closed - revdown state NOTE: this doesn't work because the input frequency signal is too noisy. Unknown why since it shows up fine on a scope. 
+      else{
+//        ledcWrite(PWM1_Ch, 120);
+//        Serial.print("revdown state ");
+//        delay(1000);
       }
     }
   }
