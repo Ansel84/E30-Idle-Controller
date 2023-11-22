@@ -63,7 +63,8 @@ void setup(){
   Serial.begin(115200);
 
   // ==Frequency counter interrupt setup==
-  pinMode(interruptPin, INPUT);                                       // sets pin as input
+  pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
+  
 
   attachInterrupt(interruptPin, handleInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
