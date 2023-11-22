@@ -38,6 +38,9 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 // TPS Input pin
 const int TPS_PIN = 23;
 
+// Coolant Temperature pin
+const int TEMP_PIN = 19;
+
 // PID output pin
 const int OUTPUT_PIN = 21;
 
@@ -64,7 +67,7 @@ void setup(){
 
   // ==Frequency counter interrupt setup==
   pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
-  
+
 
   attachInterrupt(interruptPin, handleInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
