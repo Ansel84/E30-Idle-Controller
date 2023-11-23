@@ -37,7 +37,7 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 
 // Input Pins
 const int TPS_PIN = 23;                           // TPS
-const int TEMP_PIN = 19;                          // Coolant Temperature
+const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
 
 // PID Output Pin
 const int OUTPUT_PIN = 21;
