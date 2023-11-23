@@ -122,7 +122,7 @@ void setup(){
 
 void loop(){
 // calculate frequency
-  freq = 40000000.00 / PeriodCount;                                         // calculate frequency
+  freq = 40000000.00 / PeriodCount;                                   // calculate frequency
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
@@ -166,7 +166,7 @@ void loop(){
     }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, 120);                                          // set output to fully open the valve when the throttle is pressed
 
     Serial.print("inputFreq: ");
     Serial.print(freq);
