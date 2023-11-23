@@ -108,7 +108,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 35;      // target idle
+  setpoint = 37;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -126,7 +126,7 @@ void loop(){
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
-    if(freq < 300){
+    if(freq < 100){
       input = freq;
       if(idlePID.Compute()){
         // if error is less than set error, change k terms to flatten response
@@ -144,6 +144,7 @@ void loop(){
           Serial.print(", ");
           Serial.print("PWMout: ");
           Serial.println(output);
+          delay(800);
         }
         // if error is greater than set error, change k terms to improve response time
         else{
@@ -159,6 +160,7 @@ void loop(){
           Serial.print(", ");
           Serial.print("PWMout: ");
           Serial.println(output);
+          delay(800);
         }
       }
     }
