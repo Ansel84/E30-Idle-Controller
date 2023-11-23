@@ -48,6 +48,8 @@ const int OUTPUT_PIN = 21;
 double outputSamples[10];
 double avgValvePos = 120;                         // initialize average valve position to half open
 int sample = 0;
+double averagedValve = 130;
+double averagedFreq = 35;
 
 // PID parameters definitions
 double input;         // freq is input
