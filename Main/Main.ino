@@ -44,6 +44,11 @@ const int TEMP_PIN = 19;
 // PID output pin
 const int OUTPUT_PIN = 21;
 
+// moving average
+double outputSamples[10];
+double avgValvePos = 120;                         // initialize average valve position to half open
+int sample = 0;
+
 // PID parameters definitions
 double input;         // freq is input
 double output = 120;  // output is PWM
@@ -57,6 +62,18 @@ void IRAM_ATTR handleInterrupt()
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
+}
+
+// moving average
+double movingAverage(double input[], int windowSize){
+  int i = 0;
+  double sum = 0;
+
+  for (i = 0; i < windowSize; i++) {
+    sum += input[i];
+  }
+
+  return sum / windowSize;
 }
 
 //=========create PID instance===========
