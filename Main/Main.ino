@@ -35,13 +35,11 @@ float             freq = 0;                       // frequency
 
 hw_timer_t * timer = NULL;                        // pointer to a variable of type hw_timer_t
 
-// TPS Input pin
-const int TPS_PIN = 23;
+// Input Pins
+const int TPS_PIN = 23;                           // TPS
+const int TEMP_PIN = 19;                          // Coolant Temperature
 
-// Coolant Temperature pin
-const int TEMP_PIN = 19;
-
-// PID output pin
+// PID Output Pin
 const int OUTPUT_PIN = 21;
 
 // moving average
