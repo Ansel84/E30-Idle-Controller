@@ -131,7 +131,7 @@ void loop(){
         if(abs(input - setpoint) / setpoint <= 0.3){
           //idlePID.SetTunings(kp, ki = 0, kd); // eliminates integral windup
           idlePID.SetTunings(kp, ki, kd);
-          averagedValve = movingAverage(output, 50);
+          averagedValve = movingAverage(output, 50);                  // change output of valve to moving average to improve valve stability
           ledcWrite(PWM1_Ch, averagedValve);
 
           // Uncomment to view values
@@ -148,7 +148,7 @@ void loop(){
         // if error is greater than set error, change k terms to improve response time
         else{
           idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-          averagedValve = movingAverage(output, 50);
+          averagedValve = movingAverage(output, 50);                  // change output of valve to moving average to improve valve stability
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
