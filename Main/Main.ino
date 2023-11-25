@@ -24,7 +24,7 @@
 
 #define PWM1_Ch    0
 #define PWM1_Res   8
-#define PWM1_Freq  500
+#define PWM1_Freq  1000
 
 //==============Variables================
 // Frequency Counter
@@ -144,7 +144,7 @@ void loop(){
           Serial.print(", ");
           Serial.print("PWMout: ");
           Serial.println(output);
-          delay(800);
+//          delay(800);
         }
         // if error is greater than set error, change k terms to improve response time
         else{
@@ -160,21 +160,21 @@ void loop(){
           Serial.print(", ");
           Serial.print("PWMout: ");
           Serial.println(output);
-          delay(800);
+//          delay(800);
         }
       }
     }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                          // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, 130);                                          // set output to fully open the valve when the throttle is pressed
 
-    Serial.print("inputFreq: ");
-    Serial.print(freq);
-    Serial.print(", ");
-    Serial.print("setpoint: ");
-    Serial.print(setpoint);
-    Serial.print(", ");
-    Serial.print("PWMout: ");
-    Serial.println(output);
+//    Serial.print("inputFreq: ");
+//    Serial.print(freq);
+//    Serial.print(", ");
+//    Serial.print("setpoint: ");
+//    Serial.print(setpoint);
+//    Serial.print(", ");
+//    Serial.print("PWMout: ");
+//    Serial.println(output);
   }
 }
