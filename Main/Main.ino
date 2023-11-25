@@ -149,7 +149,7 @@ void loop(){
         else{
           idlePID.SetTunings(kp = 1.375, ki = 1, kd);
           averagedValve = movingAverage(output, 50);                  // change output of valve to moving average to improve valve stability
-          ledcWrite(PWM1_Ch, output);
+          ledcWrite(PWM1_Ch, averagedValve);
 
           // Uncomment to view values
           Serial.print("inputFreq: ");
