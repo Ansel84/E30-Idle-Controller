@@ -94,9 +94,7 @@ void setup(){
   timerStart(timer);                                                  // starts the timer
 
   // =============PID setup===============
-  //  pinMode(OUTPUT_PIN, OUTPUT);
-
-  ledcAttachPin(OUTPUT_PIN, PWM1_Ch);
+  ledcAttachPin(OUTPUT_PIN, PWM1_Ch);                                 // use ledc instead of pinMode so that output frequency is settable on ESP32
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
 
   // PID parameters
@@ -133,7 +131,8 @@ void loop(){
         if(abs(input - setpoint) / setpoint <= 0.3){
           //idlePID.SetTunings(kp, ki = 0, kd); // eliminates integral windup
           idlePID.SetTunings(kp, ki, kd);
-          ledcWrite(PWM1_Ch, output);
+          averagedValve = movingAverage(output, 50);
+          ledcWrite(PWM1_Ch, averagedValve);
 
           // Uncomment to view values
           Serial.print("inputFreq: ");
@@ -149,6 +148,7 @@ void loop(){
         // if error is greater than set error, change k terms to improve response time
         else{
           idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+          averagedValve = movingAverage(output, 50);
           ledcWrite(PWM1_Ch, output);
 
           // Uncomment to view values
