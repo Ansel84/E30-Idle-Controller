@@ -43,7 +43,7 @@ const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH w
 const int OUTPUT_PIN = 21;
 
 // moving average
-double outputSamples[10];
+double outputSamples[100];
 double avgValvePos = 120;                         // initialize average valve position to half open
 int sample = 0;
 double averagedValve = 130;
