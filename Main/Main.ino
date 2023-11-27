@@ -65,12 +65,12 @@ void IRAM_ATTR handleInterrupt()
 }
 
 // moving average
-double movingAverage(double input[], int windowSize){
+double movingAverage(double *outputSamples[], int windowSize){
   int i = 0;
   double sum = 0;
 
   for (i = 0; i < windowSize; i++) {
-    sum += input[i];
+    sum += outputSamples[i];
   }
 
   return sum / windowSize;
