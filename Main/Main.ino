@@ -44,11 +44,7 @@ const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH w
 const int OUTPUT_PIN = 21;
 
 // moving average
-double outputSamples[100];
-double avgValvePos = 120;                         // initialize average valve position to half open
-int sample = 0;
-double averagedValve = 130;
-double averagedFreq = 35;
+MovingAveragePlus<double> avg(10);
 
 // PID parameters definitions
 double input;         // freq is input
@@ -63,18 +59,6 @@ void IRAM_ATTR handleInterrupt()
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
-}
-
-// moving average
-double movingAverage(double *outputSamples, int windowSize){
-  int i = 0;
-  double sum = 0;
-
-  for (i = 0; i < windowSize; i++) {
-    sum += outputSamples[i];
-  }
-
-  return sum / windowSize;
 }
 
 //=========create PID instance===========
@@ -132,37 +116,24 @@ void loop(){
         if(abs(input - setpoint) / setpoint <= 0.3){
           //idlePID.SetTunings(kp, ki = 0, kd); // eliminates integral windup
           idlePID.SetTunings(kp, ki, kd);
-          averagedValve = movingAverage(&output, 50);                  // change output of valve to moving average to improve valve stability
-          ledcWrite(PWM1_Ch, averagedValve);
-
-          // Uncomment to view values
-          Serial.print("inputFreq: ");
-          Serial.print(freq);
-          Serial.print(", ");
-          Serial.print("setpoint: ");
-          Serial.print(setpoint);
-          Serial.print(", ");
-          Serial.print("PWMout: ");
-          Serial.println(output);
-//          delay(800);
+          avg.push(output);
+          ledcWrite(PWM1_Ch, avg.get());
         }
         // if error is greater than set error, change k terms to improve response time
         else{
           idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-          averagedValve = movingAverage(&output, 50);                  // change output of valve to moving average to improve valve stability
-          ledcWrite(PWM1_Ch, averagedValve);
-
-          // Uncomment to view values
-          Serial.print("inputFreq: ");
-          Serial.print(freq);
-          Serial.print(", ");
-          Serial.print("setpoint: ");
-          Serial.print(setpoint);
-          Serial.print(", ");
-          Serial.print("PWMout: ");
-          Serial.println(output);
-//          delay(800);
+          avg.push(output);
+          ledcWrite(PWM1_Ch, avg.get());
         }
+        // Uncomment to view values
+        Serial.print("inputFreq: ");
+        Serial.print(freq);
+        Serial.print(", ");
+        Serial.print("setpoint: ");
+        Serial.print(setpoint);
+        Serial.print(", ");
+        Serial.print("PWMout: ");
+        Serial.println(output);
       }
     }
   }
