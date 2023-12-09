@@ -51,6 +51,7 @@ double input;         // freq is input
 double output = 120;  // output is PWM
 double kp, ki, kd;
 double setpoint;
+double coldSetpoint = 40;
 
 //==============Functions================
 // Interrupt
@@ -91,7 +92,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 37;      // target idle
+  setpoint = 35;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -109,23 +110,27 @@ void loop(){
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
-    if(freq < 1000){
+    if(freq < 95){
       input = freq;
       if(idlePID.Compute()){
         // if error is less than set error, change k terms to flatten response
         if(abs(input - setpoint) / setpoint <= 0.3){
-          //idlePID.SetTunings(kp, ki = 0, kd); // eliminates integral windup
           idlePID.SetTunings(kp, ki, kd);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
+//          ledcWrite(PWM1_Ch, 140); // pid bypass, static output
         }
-        // if error is greater than set error, change k terms to improve response time
         else{
-          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
+//          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+//          avg.push(output);
+//          ledcWrite(PWM1_Ch, avg.get());
+          output = 150;
+          ledcWrite(PWM1_Ch, output); // pid bypass, static output
         }
         // Uncomment to view values
+        Serial.print("%error: ");
+        Serial.print(abs((input - setpoint) / setpoint) * 100);
+        Serial.print(", ");
         Serial.print("inputFreq: ");
         Serial.print(freq);
         Serial.print(", ");
