@@ -109,7 +109,7 @@ void loop(){
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
-    if(freq < 100){
+    if(freq < 95){
       input = freq;
       if(idlePID.Compute()){
         // if error is less than set error, change k terms to flatten response
