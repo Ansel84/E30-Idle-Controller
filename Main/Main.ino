@@ -24,7 +24,7 @@
 
 #define PWM1_Ch    0
 #define PWM1_Res   8
-#define PWM1_Freq  500
+#define PWM1_Freq  1000
 
 //==============Variables================
 // Frequency Counter
