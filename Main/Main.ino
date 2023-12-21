@@ -109,49 +109,15 @@ void loop(){
   freq = 40000000.00 / PeriodCount;                                   // calculate frequency
 
   if(digitalRead(TPS_PIN) == HIGH){
-    // PID Loop
-    if(freq < 95){
-      input = freq;
-      if(idlePID.Compute()){
-        // if error is less than set error, change k terms to flatten response
-        if(abs(input - setpoint) / setpoint <= 0.3){
-          idlePID.SetTunings(kp, ki, kd);
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
-//          ledcWrite(PWM1_Ch, 140); // pid bypass, static output
-        }
-        else{
-          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
-//          output = 135;
-//          ledcWrite(PWM1_Ch, output); // pid bypass, static output
-        }
-        // Uncomment to view values
-        Serial.print("%error: ");
-        Serial.print(abs((input - setpoint) / setpoint) * 100);
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(freq);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
-      }
+    // idle state
+    if(digitalRead(TEMP_PIN) != HIGH){
+      // engine is cold (coolant temperature < 113 degrees F), switch is open
+      ledcWrite(PWM1_Ch, 120);
     }
+    // engine is warm (coolant temperature > 113 degrees F), switch is closed
+    ledcWrite(PWM1_Ch, 130);
   }
   else{
-    ledcWrite(PWM1_Ch, 130);                                          // set output to fully open the valve when the throttle is pressed
-
-//    Serial.print("inputFreq: ");
-//    Serial.print(freq);
-//    Serial.print(", ");
-//    Serial.print("setpoint: ");
-//    Serial.print(setpoint);
-//    Serial.print(", ");
-//    Serial.print("PWMout: ");
-//    Serial.println(output);
+    ledcWrite(PWM1_Ch, 120);                                                 // set output to a static value when the throttle is pressed
   }
 }
