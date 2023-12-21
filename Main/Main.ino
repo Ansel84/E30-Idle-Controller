@@ -92,7 +92,7 @@ void setup(){
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 35;      // target idle
+  setpoint = 37;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -121,11 +121,11 @@ void loop(){
 //          ledcWrite(PWM1_Ch, 140); // pid bypass, static output
         }
         else{
-//          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-//          avg.push(output);
-//          ledcWrite(PWM1_Ch, avg.get());
-          output = 150;
-          ledcWrite(PWM1_Ch, output); // pid bypass, static output
+          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+          avg.push(output);
+          ledcWrite(PWM1_Ch, avg.get());
+//          output = 135;
+//          ledcWrite(PWM1_Ch, output); // pid bypass, static output
         }
         // Uncomment to view values
         Serial.print("%error: ");
