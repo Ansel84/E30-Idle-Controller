@@ -100,7 +100,7 @@ void setup(){
   // Set PID values
   //idlePID.SetTunings(kp, ki, kd);
 
-  // Setup for tps signal pin
+  // Setup for input pins
   pinMode(TPS_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
 }
