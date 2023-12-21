@@ -102,6 +102,7 @@ void setup(){
 
   // Setup for tps signal pin
   pinMode(TPS_PIN, INPUT);
+  pinMode(TEMP_PIN, INPUT);
 }
 
 void loop(){
