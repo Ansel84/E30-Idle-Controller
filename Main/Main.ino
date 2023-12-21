@@ -24,7 +24,7 @@
 
 #define PWM1_Ch    0
 #define PWM1_Res   8
-#define PWM1_Freq  500
+#define PWM1_Freq  1000
 
 //==============Variables================
 // Frequency Counter
@@ -37,6 +37,9 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 
 // TPS Input pin
 const int TPS_PIN = 23;
+
+// Temperature Switch Input pin
+const int TEMP_PIN = 2;
 
 // PID output pin
 const int OUTPUT_PIN = 21;
@@ -93,8 +96,9 @@ void setup(){
   // Set PID values
   idlePID.SetTunings(kp, ki, kd);
 
-// Setup for tps signal pin
+// Setup for input pins
   pinMode(TPS_PIN, INPUT);
+  pinMode(TEMP_PIN, INPUT);
 }
 
 void loop(){
@@ -102,25 +106,15 @@ void loop(){
   freq = 40000000.00 / PeriodCount;                                         // calculate frequency
 
   if(digitalRead(TPS_PIN) == HIGH){
-    // PID Loop
-    if(freq < 100){
-      input = freq;
-      if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);                                         // set the output pin to the PWM value determined by the output variable
-
-        // Uncomment to view values
-        Serial.print("inputFreq: ");
-        Serial.print(input);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
-      }
+    // idle state
+    if(digitalRead(TEMP_PIN) != HIGH){
+      // engine is cold (coolant temperature < 113 degrees F), switch is open
+      ledcWrite(PWM1_Ch, 120);
     }
+    // engine is warm (coolant temperature > 113 degrees F), switch is closed
+    ledcWrite(PWM1_Ch, 130);
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, 120);                                                 // set output to a static value when the throttle is pressed
   }
 }
