@@ -111,14 +111,22 @@ void loop(){
 
   if(digitalRead(TPS_PIN) == HIGH){
     // idle state
-    if(digitalRead(TEMP_PIN) != HIGH){
-      // engine is cold (coolant temperature < 113 degrees F), switch is open
-      ledcWrite(PWM1_Ch, 120);
-    }
+//    if(digitalRead(TEMP_PIN) != HIGH){
+//      // engine is cold (coolant temperature < 113 degrees F), switch is open
+//      ledcWrite(PWM1_Ch, 120);
+//    }
     // engine is warm (coolant temperature > 113 degrees F), switch is closed
     ledcWrite(PWM1_Ch, 130);
   }
   else{
     ledcWrite(PWM1_Ch, 120);                                                 // set output to a static value when the throttle is pressed
   }
+  Serial.print("Temperature: ");
+  Serial.print(TEMP_PIN);
+  Serial.print(", ");
+  Serial.print("TPS: ");
+  Serial.print(TPS_PIN);
+  Serial.print(", ");
+  Serial.print("Freq: ");
+  Serial.println(freq);
 }
