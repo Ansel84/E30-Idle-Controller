@@ -40,6 +40,8 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 const int TPS_PIN = 23;                           // TPS
 const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
 
+char EngTemp;
+
 // PID Output Pin
 const int OUTPUT_PIN = 21;
 
@@ -113,6 +115,7 @@ void loop(){
     // idle state
     if(digitalRead(TEMP_PIN) != HIGH){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
+      EngTemp = 'COLD';
       output = 120;
       ledcWrite(PWM1_Ch, output);
     }
@@ -127,11 +130,8 @@ void loop(){
   Serial.print("Valve: ");
   Serial.print(output);
   Serial.print(", ");
-  Serial.print("Temperature: ");
-  Serial.print(TEMP_PIN);
-  Serial.print(", ");
-  Serial.print("TPS: ");
-  Serial.print(TPS_PIN);
+  Serial.print("Engine Temperature: ");
+  Serial.print(EngTemp);
   Serial.print(", ");
   Serial.print("Freq: ");
   Serial.println(freq);
