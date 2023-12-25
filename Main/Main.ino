@@ -116,10 +116,13 @@ void loop(){
     if(digitalRead(TEMP_PIN) != HIGH){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
       EngTemp = 'COLD';
+      
       output = 120;
       ledcWrite(PWM1_Ch, output);
     }
     // engine is warm (coolant temperature > 113 degrees F), switch is closed
+    EngTemp = 'WARM';
+    
     output = 150;
     ledcWrite(PWM1_Ch, output);
   }
