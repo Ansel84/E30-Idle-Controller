@@ -40,7 +40,7 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 const int TPS_PIN = 23;                           // TPS
 const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
 
-char EngTemp;
+int EngTemp = 0;
 
 // PID Output Pin
 const int OUTPUT_PIN = 21;
@@ -115,13 +115,13 @@ void loop(){
     // idle state
     if(digitalRead(TEMP_PIN) == LOW){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
-      EngTemp = 'COLD';
+      EngTemp = 0;
 
       output = 120;
       ledcWrite(PWM1_Ch, output);
     }
     // engine is warm (coolant temperature > 113 degrees F), switch is closed
-    EngTemp = 'WARM';
+    EngTemp = 115;
 
     output = 150;
     ledcWrite(PWM1_Ch, output);
