@@ -115,6 +115,7 @@ void loop(){
     // idle state
     if(digitalRead(TEMP_PIN) == LOW){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
+      Serial.println("hahafunny cold engine moment");
       EngTemp = 0;
 
       output = 120;
@@ -133,8 +134,11 @@ void loop(){
   Serial.print("Valve: ");
   Serial.print(output);
   Serial.print(", ");
+  Serial.print("TPS Pin: ");
+  Serial.print(digitalRead(TPS_PIN));
+  Serial.print(", ");
   Serial.print("Engine Temperature: ");
-  Serial.print(EngTemp);
+  Serial.print(digitalRead(TEMP_PIN));
   Serial.print(", ");
   Serial.print("Freq: ");
   Serial.println(freq);
