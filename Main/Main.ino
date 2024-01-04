@@ -115,17 +115,18 @@ void loop(){
     // idle state
     if(digitalRead(TEMP_PIN) == LOW){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
-      Serial.println("hahafunny cold engine moment");
       EngTemp = 0;
 
       output = 120;
       ledcWrite(PWM1_Ch, output);
     }
-    // engine is warm (coolant temperature > 113 degrees F), switch is closed
-    EngTemp = 115;
+    else{
+      // engine is warm (coolant temperature > 113 degrees F), switch is closed
+      EngTemp = 115;
 
-    output = 150;
-    ledcWrite(PWM1_Ch, output);
+      output = 150;
+      ledcWrite(PWM1_Ch, output);
+    }
   }
   else{
     output = 120;
