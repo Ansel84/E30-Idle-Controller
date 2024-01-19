@@ -116,13 +116,19 @@ void loop(){
     if(digitalRead(TEMP_PIN) == LOW){
       // engine is cold (coolant temperature < 113 degrees F), switch is open
       EngTemp = 0;
+      Serial.print("Engine Temperature: ");
+      Serial.print("< 113 °F");
+      Serial.print(", ");
 
       output = 120;
       ledcWrite(PWM1_Ch, output);
     }
     else{
       // engine is warm (coolant temperature > 113 degrees F), switch is closed
-      EngTemp = 115;
+      EngTemp = 113;
+      Serial.print("Engine Temperature: ");
+      Serial.print("> 113 °F");
+      Serial.print(", ");
 
       output = 150;
       ledcWrite(PWM1_Ch, output);
@@ -132,13 +138,13 @@ void loop(){
     output = 120;
     ledcWrite(PWM1_Ch, output);                                       // set output to a static value when the throttle is pressed
   }
-  Serial.print("Valve: ");
+  Serial.print("ValvePos: ");
   Serial.print(output);
   Serial.print(", ");
   Serial.print("TPS Pin: ");
   Serial.print(digitalRead(TPS_PIN));
   Serial.print(", ");
-  Serial.print("Engine Temperature: ");
+  Serial.print("Temperature Pin: ");
   Serial.print(digitalRead(TEMP_PIN));
   Serial.print(", ");
   Serial.print("Freq: ");
