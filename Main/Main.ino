@@ -106,7 +106,7 @@ void setup(){
 
 void loop(){
 // calculate frequency
-  freq = 40000000.00 / PeriodCount;                                   // calculate frequency
+  freq = 40000000.00 / PeriodCount;
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
