@@ -120,7 +120,7 @@ void loop(){
       Serial.print("< 113 °F");
       Serial.print(", ");
 
-      output = 120;
+      output = 90;
       ledcWrite(PWM1_Ch, output);
     }
     else{
