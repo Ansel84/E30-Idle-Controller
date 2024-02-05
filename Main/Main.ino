@@ -112,7 +112,7 @@ void loop(){
     // PID Loop
     if(freq < 95){
       input = freq;
-      if(idlePID.Compute()){
+      if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
         // if error is less than set error, change k terms to flatten response
         if(abs(input - setpoint) / setpoint <= 0.3){
           idlePID.SetTunings(kp, ki, kd);
