@@ -91,6 +91,9 @@ void setup(){
   // Change maximum value of PID output capability
   idlePID.SetOutputLimits(0, 150);
 
+  // set how long in milliseconds the time is between PID outputs
+  idlePID.SetSampleTime(100);
+
   // first working numbers
 //  kp = 1.375;
 //  ki = 0.23;
