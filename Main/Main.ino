@@ -88,6 +88,9 @@ void setup(){
   ki = 2.65;
   kd = 0;
 
+  // Change maximum value of PID output capability
+  idlePID.SetOutputLimits(0, 150);
+
   // first working numbers
 //  kp = 1.375;
 //  ki = 0.23;
