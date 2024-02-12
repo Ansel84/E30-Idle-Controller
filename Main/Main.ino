@@ -92,7 +92,7 @@ void setup(){
   idlePID.SetOutputLimits(0, 150);
 
   // set how long in milliseconds the time is between PID outputs
-  idlePID.SetSampleTime(500);
+  idlePID.SetSampleTime(100);
 
   // first working numbers
 //  kp = 1.375;
