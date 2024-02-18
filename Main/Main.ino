@@ -72,7 +72,7 @@ double coldSetpoint = 40;
 
 //==============Functions================
 // RPM Interrupt Handler
-void IRAM_ATTR HandleRPMInterrupt(){
+void IRAM_ATTR handleRPMInterrupt(){
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
@@ -187,10 +187,10 @@ void loop(){
   if (posKP != newPosKP){
     posKP = newPosKP;
   }
-  elseif (posKI != newPosKI){
+  else if (posKI != newPosKI){
     posKI = newPosKI;
   }
-  elseif (posKD != newPosKD){
+  else if (posKD != newPosKD){
     posKD = newPosKD;
   }
 
