@@ -41,7 +41,9 @@ const byte        encoderKD_B = 18;
 
 // A pointer to the dynamic created rotary encoder instance.
 // This will be done in setup()
-RotaryEncoder *encoder = nullptr; // = NULL?
+RotaryEncoder *encoderKP = nullptr; // = NULL?
+RotaryEncoder *encoderKI = nullptr;
+RotaryEncoder *encoderKD = nullptr;
 
 // Frequency Counter
 const byte        RPM_Pin = 22;                   // Assign the interrupt pin
@@ -76,9 +78,17 @@ void IRAM_ATTR HandleRPMInterrupt(){
   StartValue = TempVal;                           // puts latest reading as start for next calculation
 }
 
-// Rotary Encoder Interrupt Handler
-void IRAM_ATTR checkPosition(){
-  encoder->tick(); // TODO: this is probably not correct since I have 3 different encoder variables
+// Rotary Encoder Interrupt Handlers
+void IRAM_ATTR checkPositionKP(){
+  encoderKP->tick();
+}
+
+void IRAM_ATTR checkPositionKI(){
+  encoderKI->tick();
+}
+
+void IRAM_ATTR checkPositionKD(){
+  encoderKD->tick();
 }
 
 //=========create PID instance===========
@@ -109,12 +119,12 @@ void setup(){
   // encoder = new RotaryEncoder(encoderKP_A, encoderKP_B, RotaryEncoder::LatchMode::TWO03);
 
   // register interrupt routine
-  attachInterrupt(digitalPinToInterrupt(encoderKP_A), checkPosition, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoderKP_B), checkPosition, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoderKI_A), checkPosition, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoderKI_B), checkPosition, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoderKD_A), checkPosition, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(encoderKD_B), checkPosition, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKP_A), checkPositionKP, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKP_B), checkPositionKP, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKI_A), checkPositionKI, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKI_B), checkPositionKI, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKD_A), checkPositionKD, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(encoderKD_B), checkPositionKD, CHANGE);
 
   // ==Frequency counter interrupt setup==
   pinMode(RPM_Pin, INPUT_PULLUP);                                     // sets pin as input in the pull up configuration
@@ -166,21 +176,21 @@ void loop(){
   static int posKI = 0;
   static int posKD = 0;
 
-  encoderKP->tick(); // check the state of encoderKP
-  encoderKI->tick(); // check the state of encoderKI
-  encoderKD->tick(); // check the state of encoderKD
+  // encoderKP->tick(); // check the state of encoderKP
+  // encoderKI->tick(); // check the state of encoderKI
+  // encoderKD->tick(); // check the state of encoderKD
 
   int newPosKP = encoderKP->getPosition();
   int newPosKI = encoderKI->getPosition();
   int newPosKD = encoderKD->getPosition();
 
-  if (posKP != newPosKP) {
+  if (posKP != newPosKP){
     posKP = newPosKP;
   }
-  elseif (posKI != newPosKI) {
+  elseif (posKI != newPosKI){
     posKI = newPosKI;
   }
-  elseif (posKD != newPosKD) {
+  elseif (posKD != newPosKD){
     posKD = newPosKD;
   }
 
