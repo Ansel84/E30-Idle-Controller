@@ -28,9 +28,14 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
+// rotary encoders
+#define stepKP 0.1
+#define stepKI 0.1
+#define stepKD 0.01
+
 //==============Variables================
 // Rotary Encoder pins as interrupts
-const byte        encoderKP_A = 15;
+const byte        encoderKP_A = 15; // change to #define encoderKP_A = 15 bc its better
 const byte        encoderKP_B = 2;
 
 const byte        encoderKI_A = 16;
@@ -39,9 +44,13 @@ const byte        encoderKI_B = 17;
 const byte        encoderKD_A = 5;
 const byte        encoderKD_B = 18;
 
+static int posKP = 0;
+static int posKI = 0;
+static int posKD = 0;
+
 // A pointer to the dynamic created rotary encoder instance.
 // This will be done in setup()
-RotaryEncoder *encoderKP = nullptr; // = NULL?
+RotaryEncoder *encoderKP = nullptr;
 RotaryEncoder *encoderKI = nullptr;
 RotaryEncoder *encoderKD = nullptr;
 
@@ -81,14 +90,41 @@ void IRAM_ATTR handleRPMInterrupt(){
 // Rotary Encoder Interrupt Handlers
 void IRAM_ATTR checkPositionKP(){
   encoderKP->tick();
+
+  if (encoderKP->getDirection() == RotaryEncoder::Direction::CLOCKWISE){
+    posKP += stepKP;
+  }
+  else if(encoderKP->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
+    posKP -= stepKP;
+  }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKI(){
   encoderKI->tick();
+
+  if (encoderKI->getDirection() == RotaryEncoder::Direction::CLOCKWISE){
+    posKI += stepKI;
+  }
+  else if(encoderKI->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
+    posKI -= stepKI;
+  }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKD(){
   encoderKD->tick();
+
+  if (encoderKD->getDirection() == RotaryEncoder::Direction::CLOCKWISE){
+    posKD += stepKD;
+  }
+  else if(encoderKD->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
+    posKD -= stepKD;
+  }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 //=========create PID instance===========
@@ -171,36 +207,16 @@ void loop(){
   freq = 40000000.00 / PeriodCount;
 
   // Read current position of encoder and change K value when encoder changes
-  // TODO: Why are these in void loop()??? I think they should be initialized elsewhere probably?
-  static int posKP = 0;
-  static int posKI = 0;
-  static int posKD = 0;
 
   // encoderKP->tick(); // check the state of encoderKP
   // encoderKI->tick(); // check the state of encoderKI
   // encoderKD->tick(); // check the state of encoderKD
-
-  int newPosKP = encoderKP->getPosition();
-  int newPosKI = encoderKI->getPosition();
-  int newPosKD = encoderKD->getPosition();
-
-  if (posKP != newPosKP){
-    posKP = newPosKP;
-  }
-  else if (posKI != newPosKI){
-    posKI = newPosKI;
-  }
-  else if (posKD != newPosKD){
-    posKD = newPosKD;
-  }
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
-
         // if error is within tolorance, change k terms to flatten response
         // if(abs(input - setpoint) / setpoint <= 0.3){
         //   idlePID.SetTunings(kp, ki, kd);
