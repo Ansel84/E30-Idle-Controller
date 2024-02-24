@@ -97,6 +97,8 @@ void IRAM_ATTR checkPositionKP(){
   else if(encoderKP->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
     posKP -= stepKP;
   }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKI(){
@@ -108,6 +110,8 @@ void IRAM_ATTR checkPositionKI(){
   else if(encoderKI->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
     posKI -= stepKI;
   }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKD(){
@@ -119,6 +123,8 @@ void IRAM_ATTR checkPositionKD(){
   else if(encoderKD->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
     posKD -= stepKD;
   }
+
+  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 //=========create PID instance===========
@@ -223,38 +229,30 @@ void loop(){
         //   ledcWrite(PWM1_Ch, avg.get());
         // }
         // Uncomment to view values
-//        Serial.print("%error: ");
-//        Serial.print(abs((input - setpoint) / setpoint) * 100);
-//        Serial.print(", ");
-//        Serial.print("inputFreq: ");
-//        Serial.print(freq);
-//        Serial.print(", ");
-//        Serial.print("setpoint: ");
-//        Serial.print(setpoint);
-//        Serial.print(", ");
-//        Serial.print("PWMout: ");
-//        Serial.println(output);
+        Serial.print("%error: ");
+        Serial.print(abs((input - setpoint) / setpoint) * 100);
+        Serial.print(", ");
+        Serial.print("inputFreq: ");
+        Serial.print(freq);
+        Serial.print(", ");
+        Serial.print("setpoint: ");
+        Serial.print(setpoint);
+        Serial.print(", ");
+        Serial.print("PWMout: ");
+        Serial.println(output);
       }
     }
   }
   else{
     ledcWrite(PWM1_Ch, 130);                                          // set output to partially open the valve when the throttle is pressed
 
-    Serial.print("inputFreq: ");
-    Serial.print(freq);
-    Serial.print(", ");
-    Serial.print("setpoint: ");
-    Serial.print(setpoint);
-    Serial.print(", ");
-    Serial.print("PWMout: ");
-    Serial.println(output);
-    Serial.print("Kp: ");
-    Serial.print(idlePID::GetKp());
-    Serial.print(", ");
-    Serial.print("Ki: ");
-    Serial.print(idlePID::GetKi());
-    Serial.print(", ");
-    Serial.print("Kd: ");
-    Serial.print(idlePID::GetKd());
+//    Serial.print("inputFreq: ");
+//    Serial.print(freq);
+//    Serial.print(", ");
+//    Serial.print("setpoint: ");
+//    Serial.print(setpoint);
+//    Serial.print(", ");
+//    Serial.print("PWMout: ");
+//    Serial.println(output);
   }
 }
