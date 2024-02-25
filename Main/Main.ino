@@ -35,14 +35,14 @@
 
 //==============Variables================
 // Rotary Encoder pins as interrupts
-const byte        encoderKP_A = 15; // change to #define encoderKP_A = 15 bc its better
-const byte        encoderKP_B = 2;
+#define encoderKP_A 15 // change to #define encoderKP_A = 15 bc its better
+#define encoderKP_B 2
 
-const byte        encoderKI_A = 16;
-const byte        encoderKI_B = 17;
+#define encoderKI_A 16
+#define encoderKI_B 17
 
-const byte        encoderKD_A = 5;
-const byte        encoderKD_B = 18;
+#define encoderKD_A 5
+#define encoderKD_B 18
 
 static int posKP = 0;
 static int posKI = 0;
@@ -98,7 +98,7 @@ void IRAM_ATTR checkPositionKP(){
     posKP -= stepKP;
   }
 
-  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKI(){
@@ -111,7 +111,7 @@ void IRAM_ATTR checkPositionKI(){
     posKI -= stepKI;
   }
 
-  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKD(){
@@ -124,7 +124,7 @@ void IRAM_ATTR checkPositionKD(){
     posKD -= stepKD;
   }
 
-  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 //=========create PID instance===========
@@ -217,6 +217,7 @@ void loop(){
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
+        idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
         // if error is within tolorance, change k terms to flatten response
         // if(abs(input - setpoint) / setpoint <= 0.3){
         //   idlePID.SetTunings(kp, ki, kd);
@@ -229,30 +230,42 @@ void loop(){
         //   ledcWrite(PWM1_Ch, avg.get());
         // }
         // Uncomment to view values
-        Serial.print("%error: ");
-        Serial.print(abs((input - setpoint) / setpoint) * 100);
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(freq);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+//        Serial.print("%error: ");
+//        Serial.print(abs((input - setpoint) / setpoint) * 100);
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(freq);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(setpoint);
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
   else{
     ledcWrite(PWM1_Ch, 130);                                          // set output to partially open the valve when the throttle is pressed
 
-//    Serial.print("inputFreq: ");
-//    Serial.print(freq);
-//    Serial.print(", ");
-//    Serial.print("setpoint: ");
-//    Serial.print(setpoint);
-//    Serial.print(", ");
-//    Serial.print("PWMout: ");
-//    Serial.println(output);
+    Serial.print("inputFreq: ");
+    Serial.print(freq);
+    Serial.print(", ");
+    Serial.print("setpoint: ");
+    Serial.print(setpoint);
+    Serial.print(", ");
+    Serial.print("PWMout: ");
+    Serial.print(output);
+    Serial.print(", ");
+    Serial.print("Kp: ");
+    Serial.print(posKP);
+//    Serial.print(idlePID::PID::GetKp());
+    Serial.print(", ");
+    Serial.print("Ki: ");
+    Serial.print(posKI);
+//    Serial.print(idlePID::PID::GetKi());
+    Serial.print(", ");
+    Serial.print("Kd: ");
+    Serial.println(posKD);
+//    Serial.print(idlePID::PID::GetKd());
   }
 }
