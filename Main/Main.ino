@@ -139,12 +139,12 @@ void setup(){
   Serial.begin(115200);
 
   // =======Encoder Interrupt Setup=======
-  pinMode(encoderKP_A, INPUT);
-  pinMode(encoderKP_B, INPUT);
-  pinMode(encoderKI_A, INPUT);
-  pinMode(encoderKI_B, INPUT);
-  pinMode(encoderKD_A, INPUT);
-  pinMode(encoderKD_B, INPUT);
+  // pinMode(encoderKP_A, INPUT_PULLUP);
+  // pinMode(encoderKP_B, INPUT_PULLUP);
+  // pinMode(encoderKI_A, INPUT_PULLUP);
+  // pinMode(encoderKI_B, INPUT_PULLUP);
+  // pinMode(encoderKD_A, INPUT_PULLUP);
+  // pinMode(encoderKD_B, INPUT_PULLUP);
 
   // setup the rotary encoder functionality
 
