@@ -94,16 +94,16 @@ void IRAM_ATTR handleRPMInterrupt(){
 
 // Rotary Encoder Interrupt Handlers
 void IRAM_ATTR checkPositionKP(){
-  encoderKP->tick();
+  //encoderKP->tick();
 
-//  countKP++;
+  countKP = encoderKP->getPosition();
   if (encoderKP->getDirection() == RotaryEncoder::Direction::CLOCKWISE){
     posKP += stepKP;
-    countKP++;
+//    countKP++;
   }
   else if(encoderKP->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
     posKP -= stepKP;
-    countKP++;
+//    countKP++;
   }
 
  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
@@ -139,12 +139,12 @@ void setup(){
   Serial.begin(115200);
 
   // =======Encoder Interrupt Setup=======
-  // pinMode(encoderKP_A, INPUT_PULLUP);
-  // pinMode(encoderKP_B, INPUT_PULLUP);
-  // pinMode(encoderKI_A, INPUT_PULLUP);
-  // pinMode(encoderKI_B, INPUT_PULLUP);
-  // pinMode(encoderKD_A, INPUT_PULLUP);
-  // pinMode(encoderKD_B, INPUT_PULLUP);
+//   pinMode(encoderKP_A, INPUT_PULLUP);
+//   pinMode(encoderKP_B, INPUT_PULLUP);
+//   pinMode(encoderKI_A, INPUT_PULLUP);
+//   pinMode(encoderKI_B, INPUT_PULLUP);
+//   pinMode(encoderKD_A, INPUT_PULLUP);
+//   pinMode(encoderKD_B, INPUT_PULLUP);
 
   // setup the rotary encoder functionality
 
@@ -213,7 +213,7 @@ void loop(){
 
   // Read current position of encoder and change K value when encoder changes
 
-  // encoderKP->tick(); // check the state of encoderKP
+   encoderKP->tick(); // check the state of encoderKP
   // encoderKI->tick(); // check the state of encoderKI
   // encoderKD->tick(); // check the state of encoderKD
 
@@ -262,15 +262,15 @@ void loop(){
     Serial.print(", ");
     Serial.print("Kp: ");
     Serial.print(posKP);
-//    Serial.print(idlePID::PID::GetKp());
+//    Serial.print(idlePID.GetKp());
     Serial.print(", ");
     Serial.print("Ki: ");
     Serial.print(posKI);
-//    Serial.print(idlePID::PID::GetKi());
+//    Serial.print(idlePID.GetKi());
     Serial.print(", ");
     Serial.print("Kd: ");
     Serial.print(posKD);
-//    Serial.print(idlePID::PID::GetKd());
+//    Serial.print(idlePID.GetKd());
     Serial.print(", ");
     Serial.print("increment: ");
     Serial.println(countKP);
