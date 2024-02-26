@@ -48,6 +48,8 @@ static int posKP = 0;
 static int posKI = 0;
 static int posKD = 0;
 
+static int countKP = 0;
+
 // A pointer to the dynamic created rotary encoder instance.
 // This will be done in setup()
 RotaryEncoder *encoderKP = nullptr;
@@ -94,11 +96,14 @@ void IRAM_ATTR handleRPMInterrupt(){
 void IRAM_ATTR checkPositionKP(){
   encoderKP->tick();
 
+//  countKP++;
   if (encoderKP->getDirection() == RotaryEncoder::Direction::CLOCKWISE){
     posKP += stepKP;
+    countKP++;
   }
   else if(encoderKP->getDirection() == RotaryEncoder::Direction::COUNTERCLOCKWISE){
     posKP -= stepKP;
+    countKP++;
   }
 
  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
@@ -147,9 +152,9 @@ void setup(){
   // encoder = new RotaryEncoder(A, B, RotaryEncoder::LatchMode::FOUR3);
 
   // use FOUR0 mode when A, B signals are always LOW in latch position.
-  encoderKP = new RotaryEncoder(encoderKP_A, encoderKP_B, RotaryEncoder::LatchMode::FOUR0);
-  encoderKI = new RotaryEncoder(encoderKI_A, encoderKI_B, RotaryEncoder::LatchMode::FOUR0);
-  encoderKD = new RotaryEncoder(encoderKD_A, encoderKD_B, RotaryEncoder::LatchMode::FOUR0);
+  encoderKP = new RotaryEncoder(encoderKP_A, encoderKP_B, RotaryEncoder::LatchMode::FOUR3);
+  encoderKI = new RotaryEncoder(encoderKI_A, encoderKI_B, RotaryEncoder::LatchMode::FOUR3);
+  encoderKD = new RotaryEncoder(encoderKD_A, encoderKD_B, RotaryEncoder::LatchMode::FOUR3);
 
   // use TWO03 mode when A, B signals are both LOW or HIGH in latch position.
   // encoder = new RotaryEncoder(encoderKP_A, encoderKP_B, RotaryEncoder::LatchMode::TWO03);
@@ -217,7 +222,7 @@ void loop(){
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+//        idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
         // if error is within tolorance, change k terms to flatten response
         // if(abs(input - setpoint) / setpoint <= 0.3){
         //   idlePID.SetTunings(kp, ki, kd);
@@ -265,7 +270,10 @@ void loop(){
 //    Serial.print(idlePID::PID::GetKi());
     Serial.print(", ");
     Serial.print("Kd: ");
-    Serial.println(posKD);
+    Serial.print(posKD);
 //    Serial.print(idlePID::PID::GetKd());
+    Serial.print(", ");
+    Serial.print("increment: ");
+    Serial.println(countKP);
   }
 }
