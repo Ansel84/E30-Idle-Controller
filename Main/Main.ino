@@ -79,6 +79,9 @@ double kp, ki, kd;
 double setpoint;
 double coldSetpoint = 40;
 
+//=========create PID instance===========
+PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
+
 //==============Functions================
 // RPM Interrupt Handler
 void IRAM_ATTR handleRPMInterrupt(){
@@ -98,7 +101,7 @@ void IRAM_ATTR checkPositionKP(){
     posKP -= stepKP;
   }
 
-//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+ idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKI(){
@@ -111,7 +114,7 @@ void IRAM_ATTR checkPositionKI(){
     posKI -= stepKI;
   }
 
-//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+ idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
 
 void IRAM_ATTR checkPositionKD(){
@@ -124,11 +127,8 @@ void IRAM_ATTR checkPositionKD(){
     posKD -= stepKD;
   }
 
-//  idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
+ idlePID.SetTunings(posKP, posKI, posKD); // adjust PID values with rotary encoders
 }
-
-//=========create PID instance===========
-PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
 
 void setup(){
   Serial.begin(115200);
