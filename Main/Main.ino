@@ -35,7 +35,7 @@
 
 //==============Variables================
 // Rotary Encoder pins as interrupts
-#define encoderKP_A 15 // change to #define encoderKP_A = 15 bc its better
+#define encoderKP_A 15
 #define encoderKP_B 2
 
 #define encoderKI_A 16
