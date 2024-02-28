@@ -44,7 +44,7 @@
 #define encoderKD_A 5
 #define encoderKD_B 18
 
-static int posKP = 0;
+volatile uint64_t posKP = 0;
 static int posKI = 0;
 static int posKD = 0;
 
@@ -139,12 +139,12 @@ void setup(){
   Serial.begin(115200);
 
   // =======Encoder Interrupt Setup=======
-//   pinMode(encoderKP_A, INPUT_PULLUP);
-//   pinMode(encoderKP_B, INPUT_PULLUP);
-//   pinMode(encoderKI_A, INPUT_PULLUP);
-//   pinMode(encoderKI_B, INPUT_PULLUP);
-//   pinMode(encoderKD_A, INPUT_PULLUP);
-//   pinMode(encoderKD_B, INPUT_PULLUP);
+   pinMode(encoderKP_A, INPUT_PULLUP);
+   pinMode(encoderKP_B, INPUT_PULLUP);
+   pinMode(encoderKI_A, INPUT_PULLUP);
+   pinMode(encoderKI_B, INPUT_PULLUP);
+   pinMode(encoderKD_A, INPUT_PULLUP);
+   pinMode(encoderKD_B, INPUT_PULLUP);
 
   // setup the rotary encoder functionality
 
