@@ -44,7 +44,7 @@
 #define encoderKD_A 5
 #define encoderKD_B 18
 
-volatile uint64_t posKP = 0;
+static int posKP = 0;
 static int posKI = 0;
 static int posKD = 0;
 
