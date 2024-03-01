@@ -41,7 +41,7 @@ const byte        encoderKD_B = 18;
 
 // A pointer to the dynamic created rotary encoder instance.
 // This will be done in setup()
-RotaryEncoder *encoderKP = nullptr; // = NULL?
+RotaryEncoder *encoderKP = nullptr;
 RotaryEncoder *encoderKI = nullptr;
 RotaryEncoder *encoderKD = nullptr;
 
@@ -149,6 +149,15 @@ void setup(){
   ki = 2.65;
   kd = 0;
 
+<<<<<<< HEAD
+=======
+  // Change maximum value of PID output capability
+  idlePID.SetOutputLimits(0, 150);
+
+  // set how long in milliseconds the time is between PID outputs
+  idlePID.SetSampleTime(500);
+
+>>>>>>> parent of b15df6c (Update Main.ino)
   // first working numbers
 //  kp = 1.375;
 //  ki = 0.23;
