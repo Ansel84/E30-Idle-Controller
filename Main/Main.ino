@@ -151,17 +151,6 @@ void loop(){
   }
   else{
     ledcWrite(PWM1_Ch, 130);                                          // set output to fully open the valve when the throttle is pressed
-    Serial.print("%error: ");
-    Serial.print(abs((input - setpoint) / setpoint) * 100);
-    Serial.print(", ");
-    Serial.print("inputFreq: ");
-    Serial.print(freq);
-    Serial.print(", ");
-    Serial.print("setpoint: ");
-    Serial.print(setpoint);
-    Serial.print(", ");
-    Serial.print("PWMout: ");
-    Serial.println(output);
 
 //    Serial.print("inputFreq: ");
 //    Serial.print(freq);
