@@ -89,7 +89,7 @@ void setup(){
   kd = 0;
 
   // Change maximum value of PID output capability
-  idlePID.SetOutputLimits(0, 200);
+  idlePID.SetOutputLimits(0, 150);
 
   // set how long in milliseconds the time is between PID outputs
   idlePID.SetSampleTime(100);
@@ -151,6 +151,17 @@ void loop(){
   }
   else{
     ledcWrite(PWM1_Ch, 130);                                          // set output to fully open the valve when the throttle is pressed
+    Serial.print("%error: ");
+    Serial.print(abs((input - setpoint) / setpoint) * 100);
+    Serial.print(", ");
+    Serial.print("inputFreq: ");
+    Serial.print(freq);
+    Serial.print(", ");
+    Serial.print("setpoint: ");
+    Serial.print(setpoint);
+    Serial.print(", ");
+    Serial.print("PWMout: ");
+    Serial.println(output);
 
 //    Serial.print("inputFreq: ");
 //    Serial.print(freq);
