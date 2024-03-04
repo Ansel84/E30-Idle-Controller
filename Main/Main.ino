@@ -55,7 +55,7 @@ double coldSetpoint = 40;
 
 //==============Functions================
 // Interrupt
-void IRAM_ATTR handleInterrupt()
+void IRAM_ATTR handleRPMInterrupt()
 {
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
@@ -72,7 +72,7 @@ void setup(){
   pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
 
 
-  attachInterrupt(interruptPin, handleInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
+  attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
   // 0 = first timer
   // 2 is prescaler so 80 MHZ divided by 2 = 40 MHZ signal
