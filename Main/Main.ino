@@ -50,8 +50,8 @@ MovingAveragePlus<double> avg(10);
 double input;         // freq is input
 double output = 120;  // output is PWM
 double kp, ki, kd;
-double setpoint;
-double coldSetpoint = 40;
+double setpoint = 35;
+double coldSetpoint = 38;
 
 //==============Functions================
 // Interrupt
@@ -92,13 +92,12 @@ void setup(){
   idlePID.SetOutputLimits(0, 200);
 
   // set how long in milliseconds the time is between PID outputs
-  idlePID.SetSampleTime(100);
+  idlePID.SetSampleTime(50);
 
   // first working numbers
 //  kp = 1.375;
 //  ki = 0.23;
 //  kd = 0;
-  setpoint = 37;      // target idle
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -120,23 +119,25 @@ void loop(){
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
+//        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold
+//          setpoint = coldSetpoint;
+//          idlePID.SetTunings(kp, ki, kd);
+//        }
+
         // if error is less than set error, change k terms to flatten response
         if(abs(input - setpoint) / setpoint <= 0.3){
           idlePID.SetTunings(kp, ki, kd);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
-//          ledcWrite(PWM1_Ch, 140); // pid bypass, static output
         }
         else{
           idlePID.SetTunings(kp = 1.375, ki = 1, kd);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
-//          output = 135;
-//          ledcWrite(PWM1_Ch, output); // pid bypass, static output
         }
         // Uncomment to view values
-        Serial.print("%error: ");
-        Serial.print(abs((input - setpoint) / setpoint) * 100);
+        Serial.print("TEMP_PIN: ");
+        Serial.print(digitalRead(TEMP_PIN));
         Serial.print(", ");
         Serial.print("inputFreq: ");
         Serial.print(freq);
