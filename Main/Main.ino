@@ -27,6 +27,9 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
+#define WARM_SP 35
+#define COLD_SP 38
+
 //==============Variables================
 // Frequency Counter
 const byte        interruptPin = 22;              // Assign the interrupt pin
@@ -49,9 +52,11 @@ MovingAveragePlus<double> avg(10);
 // PID parameters definitions
 double input;         // freq is input
 double output = 120;  // output is PWM
-double kp, ki, kd;
-double setpoint = 35;
-double coldSetpoint = 38;
+double kp = 1.9375;
+double ki = 0.5;
+double kd = 0;
+double setpoint = WARM_SP;
+//double coldSetpoint;
 
 //==============Functions================
 // Interrupt
@@ -82,17 +87,13 @@ void setup(){
   // =============PID setup===============
   ledcAttachPin(OUTPUT_PIN, PWM1_Ch);                                 // use ledc instead of pinMode so that output frequency is settable on ESP32
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
-
-  // PID parameters
-  kp = 1.3;
-  ki = 2.65;
-  kd = 0;
+  
 
   // Change maximum value of PID output capability
   idlePID.SetOutputLimits(0, 200);
 
   // set how long in milliseconds the time is between PID outputs
-  idlePID.SetSampleTime(50);
+  idlePID.SetSampleTime(300);
 
   // first working numbers
 //  kp = 1.375;
@@ -119,22 +120,28 @@ void loop(){
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-//        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold
-//          setpoint = coldSetpoint;
-//          idlePID.SetTunings(kp, ki, kd);
-//        }
-
-        // if error is less than set error, change k terms to flatten response
-        if(abs(input - setpoint) / setpoint <= 0.3){
-          idlePID.SetTunings(kp, ki, kd);
+        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold
+          setpoint = COLD_SP;
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
         else{
-          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+          setpoint = WARM_SP;
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
+
+        // if error is less than set error, change k terms to flatten response
+//        if(abs(input - setpoint) / setpoint <= 0.3){
+//          idlePID.SetTunings(kp, ki, kd);
+//          avg.push(output);
+//          ledcWrite(PWM1_Ch, avg.get());
+//        }
+//        else{
+//          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+//          avg.push(output);
+//          ledcWrite(PWM1_Ch, avg.get());
+//        }
         // Uncomment to view values
         Serial.print("TEMP_PIN: ");
         Serial.print(digitalRead(TEMP_PIN));
@@ -151,7 +158,7 @@ void loop(){
     }
   }
   else{
-    ledcWrite(PWM1_Ch, 130);                                          // set output to fully open the valve when the throttle is pressed
+    ledcWrite(PWM1_Ch, 120);                                          // set output to fully open the valve when the throttle is pressed
 
 //    Serial.print("inputFreq: ");
 //    Serial.print(freq);
