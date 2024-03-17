@@ -27,8 +27,12 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
-#define channelA 15                               // rotary encoder input a
-#define channelB 19                               // rotary encoder input b
+#define WAIT_TIME 250 //msec
+
+#define channelA 13                              // rotary encoder input a
+#define channelB 12                              // rotary encoder input b
+
+//#define DEBUG_PRINT_DELTA
 
 #define WARM_SP 35
 #define COLD_SP 38
@@ -68,6 +72,7 @@ uint8_t currentState;
 uint8_t previousState;
 volatile uint16_t counter4x;
 volatile uint16_t counter;
+double K_increment;
 
 //==============Functions================
 // Interrupt
@@ -129,6 +134,17 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
+  K_increment = (double)counter / 100;
+
+  // print encoder count for test
+  Serial.print("encoder count = ");
+  Serial.println(counter);
+//  Serial.print(", ");
+//  Serial.print("delta = ");
+//  Serial.println(delta);
+
+  delay(WAIT_TIME);
+
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 95){
@@ -157,17 +173,17 @@ void loop(){
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
         // Uncomment to view values
-        Serial.print("TEMP_PIN: ");
-        Serial.print(digitalRead(TEMP_PIN));
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(freq);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+//        Serial.print("TEMP_PIN: ");
+//        Serial.print(digitalRead(TEMP_PIN));
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(freq);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(setpoint);
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
@@ -254,6 +270,7 @@ void IRAM_ATTR encoder_callback() {
         // This secondary counter variable will produce a consecutive count.
         counter4x += (delta == 0) ? -1 : 1;
         counter = counter4x >> 2;
+        counter = 0; // reset counter to 0 each time it is run
     }
     
     previousState = currentState;
