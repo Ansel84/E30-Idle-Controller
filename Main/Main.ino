@@ -27,6 +27,9 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
+#define channelA 15                               // rotary encoder input a
+#define channelB 19                               // rotary encoder input b
+
 #define WARM_SP 35
 #define COLD_SP 38
 
@@ -56,7 +59,15 @@ double kp = 1.9375;
 double ki = 0.5;
 double kd = 0;
 double setpoint = WARM_SP;
-//double coldSetpoint;
+
+// encoder function initialization
+void initializeEncoder();
+void IRAM_ATTR encoder_callback();
+
+uint8_t currentState;
+uint8_t previousState;
+volatile uint16_t counter4x;
+volatile uint16_t counter;
 
 //==============Functions================
 // Interrupt
@@ -73,11 +84,14 @@ PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
 void setup(){
   Serial.begin(115200);
 
+  // rotary encoder setup
+  initializeEncoder();
+
   // ==Frequency counter interrupt setup==
   pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
 
 
-  attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
+  attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);         // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
   // 0 = first timer
   // 2 is prescaler so 80 MHZ divided by 2 = 40 MHZ signal
@@ -169,4 +183,85 @@ void loop(){
 //    Serial.print("PWMout: ");
 //    Serial.println(output);
   }
+}
+
+// =================================rotary encoder stuff===========================================
+/**
+ * Initializes the current and previous state of the encoder upon
+ * reseting the system. Also, sets up the interrupt handler for channelA.
+ **/
+void initializeEncoder() {
+    // Initialize the pins
+//    channelA.mode(PullUp);
+//    channelB.mode(PullUp);
+    pinMode(channelA, INPUT_PULLUP); // esp32
+    pinMode(channelB, INPUT_PULLUP); // esp32
+    
+    // Assign the callback function to both rising and falling edges of both channels
+//    channelA.rise(&encoder_callback);
+//    channelA.fall(&encoder_callback);
+//    channelB.rise(&encoder_callback);
+//    channelB.fall(&encoder_callback);
+    attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
+    
+    // Don't really need to read the initial state for the encoder.  It should be 0x03
+    // since both channels of the rotary encoder are an 'open circuit' when 
+    // the rotary encoder sits in an detent. This means the value of the pin will be
+    // the default values ... the pull ups.
+    int chanA_state = digitalRead(channelA);  // read the value of the channelA pin
+    int chanB_state = digitalRead(channelB);  // read the value of the channelB pin
+    currentState = previousState = (chanA_state << 1) | chanB_state; // store state
+    
+    // Initialize the counter4x
+    counter4x = 0;
+    
+    #ifdef DEBUG_VERIFY_INIT_STATE
+    Serial.printf("Initial State = %x\r\n", currentState);
+    #endif
+}
+
+
+
+// Encoder datasheet squarewave is inverted at mbed. Low in datasheet is open
+// circuit so the mbed PullUps go into effect and produce '1' at the pin. 
+// High on the datasheet is closed circuit so the encoder grounds the pin down 
+// and produces a '0' at the pin.
+// Clockwise sequence:         11, 01, 00, 10
+//                              3   1   0   2
+// Counter clockwise sequence: 11, 10, 00, 01
+//                              3   2   0   1
+void IRAM_ATTR encoder_callback() {
+    uint8_t delta = 0;
+    uint8_t chanA_state = digitalRead(channelA);  // read the value of the channelA pin
+    uint8_t chanB_state = digitalRead(channelB);  // read the value of the channelB pin
+    currentState = (chanA_state << 1) | chanB_state;  // get new state
+    
+    #ifdef DEBUG_PRINT_STATES
+    Serial.printf("states: %i, %i\r\n", previousState, currentState);
+    #endif
+    
+    // first condition verifies that only a single bit has changed (gray code!)
+    // second condition verifies that we have a new state
+    if (((currentState ^ previousState) != 0x3) && (currentState != previousState)) {
+        // (bit_0 of previousState) ^ (bit_1 of currentState) indicates direction
+        // delta = 1 if clockwise rotation
+        // delta = 0 if counterclockwise rotation
+        delta = (previousState & 0x1) ^ ((currentState & 0x2) >> 1);
+
+        // Since this interrupt is called 4x per detent, the counter4x 
+        // value will increment by ~4 with each click of the shaft.
+        // This secondary counter variable will produce a consecutive count.
+        counter4x += (delta == 0) ? -1 : 1;
+        counter = counter4x >> 2;
+    }
+    
+    previousState = currentState;
+
+    #ifdef DEBUG_PRINT_DELTA
+    Serial.printf("delta = %i\r\n", delta);
+    #endif
+    #ifdef DEBUG_PRINT_COUNTER4X
+    Serial.printf("counter4x = %i\r\n", counter4x);
+    #endif
 }
