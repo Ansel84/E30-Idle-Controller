@@ -91,11 +91,14 @@ int currentMode = KP;
 
 //==============Functions================
 // Interrupt
-void IRAM_ATTR handleRPMInterrupt()
-{
+void IRAM_ATTR handleRPMInterrupt(){
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
+}
+
+void IRAM_ATTR Mode_ISR(){
+  currentMode = (currentMode + 1) % 3;
 }
 
 //=========create PID instance===========
@@ -109,10 +112,6 @@ void setup(){
 
   // ==Frequency counter interrupt setup==
   pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
-
-  // ==encoder mode switch pin interrupt setup==
-  pinMode(
-
   
   attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);         // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
@@ -146,6 +145,10 @@ void setup(){
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
+
+  // ==encoder mode switch pin interrupt setup==
+  pinMode(MODE_PIN, INPUT_PULLUP);
+  attachInterrupt(MODE_PIN, Mode_ISR, RISING);
 }
 
 void loop(){
@@ -161,7 +164,13 @@ void loop(){
   Serial.print(counter);
   Serial.print(", ");
   Serial.print("KP = ");
-  Serial.println(KP_increment);
+  Serial.print(KP_increment);
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(KI_increment);
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.println(KD_increment);
 
 //  delay(WAIT_TIME);
 
@@ -288,14 +297,20 @@ void IRAM_ATTR encoder_callback() {
         // Since this interrupt is called 4x per detent, the counter4x 
         // value will increment by ~4 with each click of the shaft.
         // This secondary counter variable will produce a consecutive count.
-        KPcounter4x += (delta == 0) ? -1 : 1;
-        KPcounter = KPcounter4x >> 2;
-
-        KIcounter4x += (delta == 0) ? -1 : 1;
-        KIcounter = KIcounter4x >> 2;
-
-        KDcounter4x += (delta == 0) ? -1 : 1;
-        KDcounter = KDcounter4x >> 2;
+        switch(currentMode){
+          case KP:
+            KPcounter4x += (delta == 0) ? -1 : 1;
+            KPcounter = KPcounter4x >> 2;
+            break;
+          case KI:
+            KIcounter4x += (delta == 0) ? -1 : 1;
+            KIcounter = KIcounter4x >> 2;
+            break;
+          case KD:
+            KDcounter4x += (delta == 0) ? -1 : 1;
+            KDcounter = KDcounter4x >> 2;
+            break;
+        }
     }
     
     previousState = currentState;
