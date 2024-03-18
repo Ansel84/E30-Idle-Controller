@@ -82,11 +82,15 @@ volatile uint16_t KDcounter4x;
 volatile uint16_t KPcounter;
 volatile uint16_t KIcounter;
 volatile uint16_t KDcounter;
-double KP_increment;
-double KI_increment;
-double KD_increment;
+
+// PID coefficients that can be changed by the rotary encoder
+// These are initialized to the set working values from before (kp, ki, and kd variables)
+double KP_increment = kp;
+double KI_increment = ki;
+double KD_increment = kd;
 
 // keep track of current encoder mode
+// initialized to KP mode for adjusting the P term first
 int currentMode = KP;
 
 //==============Functions================
@@ -179,12 +183,13 @@ void loop(){
     if(freq < 95){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold
+      idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the 
+        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
-        else{
+        else{ // if engine temperature is warm/hot, set hot idle value
           setpoint = WARM_SP;
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
