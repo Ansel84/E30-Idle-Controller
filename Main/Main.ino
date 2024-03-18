@@ -160,8 +160,8 @@ void loop(){
   KD_increment = (double)KDcounter / 100;
 
   // print encoder count for test
-  Serial.print("encoder count = ");
-  Serial.print(counter);
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
   Serial.print(", ");
   Serial.print("KP = ");
   Serial.print(KP_increment);
@@ -258,8 +258,10 @@ void initializeEncoder() {
     int chanB_state = digitalRead(channelB);  // read the value of the channelB pin
     currentState = previousState = (chanA_state << 1) | chanB_state; // store state
     
-    // Initialize the counter4x
-    counter4x = 0;
+    // Initialize the counter4x's
+    KPcounter4x = 0;
+    KIcounter4x = 0;
+    KDcounter4x = 0;
     
     #ifdef DEBUG_VERIFY_INIT_STATE
     Serial.printf("Initial State = %x\r\n", currentState);
