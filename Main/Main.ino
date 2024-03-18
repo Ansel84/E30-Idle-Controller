@@ -27,6 +27,9 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
+// PID stuff
+#define SAMPLE_TIME 300
+
 #define WAIT_TIME 250 //msec
 
 #define channelA 13                              // rotary encoder input a
@@ -84,10 +87,9 @@ volatile uint16_t KIcounter;
 volatile uint16_t KDcounter;
 
 // PID coefficients that can be changed by the rotary encoder
-// These are initialized to the set working values from before (kp, ki, and kd variables)
-double KP_increment = kp;
-double KI_increment = ki;
-double KD_increment = kd;
+double KP_increment;
+double KI_increment;
+double KD_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -133,7 +135,7 @@ void setup(){
   idlePID.SetOutputLimits(0, 200);
 
   // set how long in milliseconds the time is between PID outputs
-  idlePID.SetSampleTime(300);
+  idlePID.SetSampleTime(SAMPLE_TIME);
 
   // first working numbers
 //  kp = 1.375;
@@ -264,8 +266,8 @@ void initializeEncoder() {
     currentState = previousState = (chanA_state << 1) | chanB_state; // store state
     
     // Initialize the counter4x's
-    KPcounter4x = 0;
-    KIcounter4x = 0;
+    KPcounter4x = 193;
+    KIcounter4x = 5;
     KDcounter4x = 0;
     
     #ifdef DEBUG_VERIFY_INIT_STATE
