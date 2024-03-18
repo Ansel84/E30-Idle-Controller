@@ -32,8 +32,14 @@
 #define channelA 13                              // rotary encoder input a
 #define channelB 12                              // rotary encoder input b
 
-//#define DEBUG_PRINT_DELTA
+// encoder modes
+#define KP 0
+#define KI 1
+#define KD 2
 
+#define MODE_PIN 14                              // pin used for button to cycle through encoder modes
+
+// idle speed setpoints for hot and cold start scenarios
 #define WARM_SP 35
 #define COLD_SP 38
 
@@ -70,9 +76,18 @@ void IRAM_ATTR encoder_callback();
 
 uint8_t currentState;
 uint8_t previousState;
-volatile uint16_t counter4x;
-volatile uint16_t counter;
-double K_increment;
+volatile uint16_t KPcounter4x;
+volatile uint16_t KIcounter4x;
+volatile uint16_t KDcounter4x;
+volatile uint16_t KPcounter;
+volatile uint16_t KIcounter;
+volatile uint16_t KDcounter;
+double KP_increment;
+double KI_increment;
+double KD_increment;
+
+// keep track of current encoder mode
+int currentMode = KP;
 
 //==============Functions================
 // Interrupt
@@ -95,7 +110,10 @@ void setup(){
   // ==Frequency counter interrupt setup==
   pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
 
+  // ==encoder mode switch pin interrupt setup==
+  pinMode(
 
+  
   attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);         // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
   // 0 = first timer
@@ -134,16 +152,18 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-  K_increment = (double)counter / 100;
+  KP_increment = (double)KPcounter / 100;
+  KI_increment = (double)KIcounter / 100;
+  KD_increment = (double)KDcounter / 100;
 
   // print encoder count for test
   Serial.print("encoder count = ");
-  Serial.println(counter);
-//  Serial.print(", ");
-//  Serial.print("delta = ");
-//  Serial.println(delta);
+  Serial.print(counter);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.println(KP_increment);
 
-  delay(WAIT_TIME);
+//  delay(WAIT_TIME);
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
@@ -268,9 +288,14 @@ void IRAM_ATTR encoder_callback() {
         // Since this interrupt is called 4x per detent, the counter4x 
         // value will increment by ~4 with each click of the shaft.
         // This secondary counter variable will produce a consecutive count.
-        counter4x += (delta == 0) ? -1 : 1;
-        counter = counter4x >> 2;
-        counter = 0; // reset counter to 0 each time it is run
+        KPcounter4x += (delta == 0) ? -1 : 1;
+        KPcounter = KPcounter4x >> 2;
+
+        KIcounter4x += (delta == 0) ? -1 : 1;
+        KIcounter = KIcounter4x >> 2;
+
+        KDcounter4x += (delta == 0) ? -1 : 1;
+        KDcounter = KDcounter4x >> 2;
     }
     
     previousState = currentState;
