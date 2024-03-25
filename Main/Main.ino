@@ -28,7 +28,7 @@
 #define PWM1_Freq  1000
 
 // PID stuff
-#define SAMPLE_TIME 300
+#define SAMPLE_TIME 500
 
 #define WAIT_TIME 250 //msec
 
@@ -132,7 +132,7 @@ void setup(){
   
 
   // Change maximum value of PID output capability
-  idlePID.SetOutputLimits(0, 200);
+  idlePID.SetOutputLimits(0, 190);
 
   // set how long in milliseconds the time is between PID outputs
   idlePID.SetSampleTime(SAMPLE_TIME);
@@ -165,24 +165,9 @@ void loop(){
   KI_increment = (double)KIcounter / 100;
   KD_increment = (double)KDcounter / 100;
 
-  // print encoder count for test
-  Serial.print("Mode: ");
-  Serial.print(currentMode);
-  Serial.print(", ");
-  Serial.print("KP = ");
-  Serial.print(KP_increment);
-  Serial.print(", ");
-  Serial.print("KI = ");
-  Serial.print(KI_increment);
-  Serial.print(", ");
-  Serial.print("KD = ");
-  Serial.println(KD_increment);
-
-//  delay(WAIT_TIME);
-
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
-    if(freq < 95){
+    if(freq < 85){
       input = freq;
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
         idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
@@ -209,17 +194,28 @@ void loop(){
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
         // Uncomment to view values
-//        Serial.print("TEMP_PIN: ");
-//        Serial.print(digitalRead(TEMP_PIN));
-//        Serial.print(", ");
-//        Serial.print("inputFreq: ");
-//        Serial.print(freq);
-//        Serial.print(", ");
-//        Serial.print("setpoint: ");
-//        Serial.print(setpoint);
-//        Serial.print(", ");
-//        Serial.print("PWMout: ");
-//        Serial.println(output);
+        Serial.print("Mode: ");
+        Serial.print(currentMode);
+        Serial.print(", ");
+        Serial.print("KP = ");
+        Serial.print(KP_increment);
+        Serial.print(", ");
+        Serial.print("KI = ");
+        Serial.print(KI_increment);
+        Serial.print(", ");
+        Serial.print("KD = ");
+        Serial.print(KD_increment);
+        Serial.print("TEMP_PIN: ");
+        Serial.print(digitalRead(TEMP_PIN));
+        Serial.print(", ");
+        Serial.print("inputFreq: ");
+        Serial.print(freq);
+        Serial.print(", ");
+        Serial.print("setpoint: ");
+        Serial.print(setpoint);
+        Serial.print(", ");
+        Serial.print("PWMout: ");
+        Serial.println(output);
       }
     }
   }
