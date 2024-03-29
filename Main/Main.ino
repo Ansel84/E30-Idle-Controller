@@ -28,7 +28,7 @@
 #define PWM1_Freq  1000
 
 // PID stuff
-#define SAMPLE_TIME 500
+#define SAMPLE_TIME 100
 
 #define WAIT_TIME 250 //msec
 
@@ -43,8 +43,8 @@
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP 35
-#define COLD_SP 38
+#define WARM_SP 30
+#define COLD_SP 39
 
 //==============Variables================
 // Frequency Counter
@@ -205,6 +205,7 @@ void loop(){
         Serial.print(", ");
         Serial.print("KD = ");
         Serial.print(KD_increment);
+        Serial.print(", ");
         Serial.print("TEMP_PIN: ");
         Serial.print(digitalRead(TEMP_PIN));
         Serial.print(", ");
