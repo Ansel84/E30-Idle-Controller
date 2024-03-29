@@ -52,8 +52,8 @@ MovingAveragePlus<double> avg(10);
 // PID parameters definitions
 double input;         // freq is input
 double output = 120;  // output is PWM
-double kp = 1.9375;
-double ki = 0.5;
+double kp = 1.75;
+double ki = 0.78;
 double kd = 0;
 double setpoint = WARM_SP;
 //double coldSetpoint;
