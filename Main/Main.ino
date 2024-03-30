@@ -44,7 +44,7 @@
 
 // idle speed setpoints for hot and cold start scenarios
 #define WARM_SP 30 // 900 RPM
-#define COLD_SP 39 // 1170 RPM
+#define COLD_SP 40.5 // 1170 RPM
 
 //==============Variables================
 // Frequency Counter
@@ -85,6 +85,9 @@ volatile uint16_t KDcounter4x;
 volatile uint16_t KPcounter;
 volatile uint16_t KIcounter;
 volatile uint16_t KDcounter;
+//uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
+//uint16_t DRAM_ATTR KIcounter = 0.95;
+//uint16_t DRAM_ATTR KDcounter = 0;
 
 // PID coefficients that can be changed by the rotary encoder
 double KP_increment;
