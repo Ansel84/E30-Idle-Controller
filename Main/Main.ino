@@ -20,7 +20,7 @@
   Documentation: https://playground.arduino.cc/Code/PIDLibrary/
 */
 
-#include <PIDwFF.h>
+#include <PID_Plus.h>
 //#include <PID_v1.h>
 #include <MovingAveragePlus.h>
 
