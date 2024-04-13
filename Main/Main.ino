@@ -45,7 +45,7 @@
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP 30 // 900 RPM
+#define WARM_SP 30.0 // 900 RPM
 #define COLD_SP 40.5 // 1170 RPM
 
 //==============Variables================
@@ -75,6 +75,8 @@ double ki = 0.5;
 double kd = 0;
 double kff = 0;
 double setpoint = WARM_SP;
+double warm_setpoint = WARM_SP;
+double cold_setpoint = COLD_SP;
 
 // encoder function initialization
 void initializeEncoder();
@@ -149,7 +151,7 @@ void setup(){
 
   // Turn on PID
 //  idlePID.SetMode(AUTOMATIC); // old setup for turning on PID
-  idlePID.enablecontroller();
+  idlePID.enableController();
 
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
@@ -173,7 +175,7 @@ void loop(){
     // PID Loop
     if(freq < 85){
       input = freq;
-      if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
+      if(idlePID.compute()){ // prevent nan or inf values from being sent to the valve
         // set the tunings to match the rotary encoder values
         idlePID.setProportional(KP_increment);
         idlePID.setIntegral(KI_increment);
@@ -182,13 +184,13 @@ void loop(){
         
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
 //          setpoint = COLD_SP;
-          idlePID.changeSetpoint(WARM_SP);
+          idlePID.changeSetpoint(&cold_setpoint);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
         else{ // if engine temperature is warm/hot, set hot idle value
 //          setpoint = WARM_SP;
-          idlePID.changeSetpoint(WARM_SP);
+          idlePID.changeSetpoint(&warm_setpoint);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
@@ -224,7 +226,7 @@ void loop(){
         Serial.print(freq);
         Serial.print(", ");
         Serial.print("setpoint: ");
-        Serial.print(setpoint);
+        Serial.print(idlePID.getSetpoint());
         Serial.print(", ");
         Serial.print("PWMout: ");
         Serial.println(output);
