@@ -20,7 +20,8 @@
   Documentation: https://playground.arduino.cc/Code/PIDLibrary/
 */
 
-#include <PID_v1.h>
+#include <PIDwFF.h>
+//#include <PID_v1.h>
 #include <MovingAveragePlus.h>
 
 #define PWM1_Ch    0
@@ -39,6 +40,7 @@
 #define KP 0
 #define KI 1
 #define KD 2
+#define KFF 3
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
@@ -71,6 +73,7 @@ double output = 120;  // output is PWM
 double kp = 1.9375;
 double ki = 0.5;
 double kd = 0;
+double kff = 0;
 double setpoint = WARM_SP;
 
 // encoder function initialization
@@ -82,9 +85,11 @@ uint8_t previousState;
 volatile uint16_t KPcounter4x;
 volatile uint16_t KIcounter4x;
 volatile uint16_t KDcounter4x;
+volatile uint16_t KFFcounter4x;
 volatile uint16_t KPcounter;
 volatile uint16_t KIcounter;
 volatile uint16_t KDcounter;
+volatile uint16_t KFFcounter;
 //uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
 //uint16_t DRAM_ATTR KIcounter = 0.95;
 //uint16_t DRAM_ATTR KDcounter = 0;
@@ -93,6 +98,7 @@ volatile uint16_t KDcounter;
 double KP_increment;
 double KI_increment;
 double KD_increment;
+double KFF_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -107,11 +113,12 @@ void IRAM_ATTR handleRPMInterrupt(){
 }
 
 void IRAM_ATTR Mode_ISR(){
-  currentMode = (currentMode + 1) % 3;
+  currentMode = (currentMode + 1) % 4;
 }
 
 //=========create PID instance===========
-PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
+//PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE); // old PID library constructor
+PID idlePID(&setpoint, &input, &output);
 
 void setup(){
   Serial.begin(115200);
@@ -135,21 +142,14 @@ void setup(){
   
 
   // Change maximum value of PID output capability
-  idlePID.SetOutputLimits(0, 190);
+  idlePID.setOutputLimits(0, 190);
 
   // set how long in milliseconds the time is between PID outputs
-  idlePID.SetSampleTime(SAMPLE_TIME);
-
-  // first working numbers
-//  kp = 1.375;
-//  ki = 0.23;
-//  kd = 0;
+  idlePID.setSampleTime(SAMPLE_TIME);
 
   // Turn on PID
-  idlePID.SetMode(AUTOMATIC);
-
-  // Set PID values
-  //idlePID.SetTunings(kp, ki, kd);
+//  idlePID.SetMode(AUTOMATIC); // old setup for turning on PID
+  idlePID.enablecontroller();
 
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
@@ -167,6 +167,7 @@ void loop(){
   KP_increment = (double)KPcounter / 100;
   KI_increment = (double)KIcounter / 100;
   KD_increment = (double)KDcounter / 100;
+  KFF_increment = (double)KFFcounter / 100;
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
@@ -175,12 +176,14 @@ void loop(){
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
         idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
-          setpoint = COLD_SP;
+//          setpoint = COLD_SP;
+          idlePID.changeSetpoint(WARM_SP);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
         else{ // if engine temperature is warm/hot, set hot idle value
-          setpoint = WARM_SP;
+//          setpoint = WARM_SP;
+          idlePID.changeSetpoint(WARM_SP);
           avg.push(output);
           ledcWrite(PWM1_Ch, avg.get());
         }
@@ -244,16 +247,10 @@ void loop(){
  **/
 void initializeEncoder() {
     // Initialize the pins
-//    channelA.mode(PullUp);
-//    channelB.mode(PullUp);
     pinMode(channelA, INPUT_PULLUP); // esp32
     pinMode(channelB, INPUT_PULLUP); // esp32
     
     // Assign the callback function to both rising and falling edges of both channels
-//    channelA.rise(&encoder_callback);
-//    channelA.fall(&encoder_callback);
-//    channelB.rise(&encoder_callback);
-//    channelB.fall(&encoder_callback);
     attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
     attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
     
@@ -269,6 +266,7 @@ void initializeEncoder() {
     KPcounter4x = 193;
     KIcounter4x = 5;
     KDcounter4x = 0;
+    KFFcounter4x = 0;
     
     #ifdef DEBUG_VERIFY_INIT_STATE
     Serial.printf("Initial State = %x\r\n", currentState);
@@ -303,7 +301,7 @@ void IRAM_ATTR encoder_callback() {
         // delta = 0 if counterclockwise rotation
         delta = (previousState & 0x1) ^ ((currentState & 0x2) >> 1);
 
-        // Since this interrupt is called 4x per detent, the counter4x 
+        // Since this interrupt is called 4x per detent, the counter4x
         // value will increment by ~4 with each click of the shaft.
         // This secondary counter variable will produce a consecutive count.
         switch(currentMode){
@@ -318,6 +316,10 @@ void IRAM_ATTR encoder_callback() {
           case KD:
             KDcounter4x += (delta == 0) ? -1 : 1;
             KDcounter = KDcounter4x >> 2;
+            break;
+          case KFF:
+            KFFcounter4x += (delta == 0) ? -1 : 1;
+            KFFcounter = KFFcounter4x >> 2;
             break;
         }
     }
