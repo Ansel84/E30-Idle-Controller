@@ -106,6 +106,39 @@ double KFF_increment;
 // initialized to KP mode for adjusting the P term first
 int currentMode = KP;
 
+
+/**
+ * Initializes the current and previous state of the encoder upon
+ * reseting the system. Also, sets up the interrupt handler for channelA.
+ **/
+void initializeEncoder() {
+    // Initialize the pins
+    pinMode(channelA, INPUT_PULLUP); // esp32
+    pinMode(channelB, INPUT_PULLUP); // esp32
+    
+    // Assign the callback function to both rising and falling edges of both channels
+    attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
+    
+    // Don't really need to read the initial state for the encoder.  It should be 0x03
+    // since both channels of the rotary encoder are an 'open circuit' when 
+    // the rotary encoder sits in an detent. This means the value of the pin will be
+    // the default values ... the pull ups.
+    int chanA_state = digitalRead(channelA);  // read the value of the channelA pin
+    int chanB_state = digitalRead(channelB);  // read the value of the channelB pin
+    currentState = previousState = (chanA_state << 1) | chanB_state; // store state
+    
+    // Initialize the counter4x's
+    KPcounter4x = 960;
+    KIcounter4x = 380;
+    KDcounter4x = 0;
+    KFFcounter4x = 0;
+    
+    #ifdef DEBUG_VERIFY_INIT_STATE
+    Serial.printf("Initial State = %x\r\n", currentState);
+    #endif
+}
+
 //==============Functions================
 // Interrupt
 void IRAM_ATTR handleRPMInterrupt(){
@@ -120,7 +153,7 @@ void IRAM_ATTR Mode_ISR(){
 
 //=========create PID instance===========
 //PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE); // old PID library constructor
-PID idlePID(&setpoint, &input, &output);
+PID idlePID(&setpoint, &input, &output, false);
 
 void setup(){
   Serial.begin(115200);
@@ -143,6 +176,9 @@ void setup(){
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
   
 
+  idlePID.setProportional(2.40);
+  idlePID.setIntegral(0.95);
+  
   // Change maximum value of PID output capability
   idlePID.setOutputLimits(0, 190);
 
@@ -166,21 +202,53 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-  KP_increment = (double)KPcounter / 100;
-  KI_increment = (double)KIcounter / 100;
-  KD_increment = (double)KDcounter / 100;
-  KFF_increment = (double)KFFcounter / 100;
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.print(idlePID.getKp());
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(idlePID.getKi());
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.print(idlePID.getKd());
+  Serial.print(", ");
+  Serial.print("KFF = ");
+  Serial.print(idlePID.getKf());
+  Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
+  Serial.print("TPS_PIN: ");
+  Serial.print(digitalRead(TPS_PIN));
+  Serial.print(", ");
+  Serial.print("inputFreq: ");
+  Serial.print(idlePID.getInput());
+  Serial.print(", ");
+  Serial.print("setpoint: ");
+  Serial.print(idlePID.getSetpoint());
+  Serial.print(", ");
+  Serial.print("error: ");
+  Serial.print(idlePID.getSetpoint() - idlePID.getInput());
+  Serial.print(", ");
+  Serial.print("PWMout: ");
+  Serial.println(idlePID.getOutput());
 
+  // set the tunings to match the rotary encoder values
+  idlePID.setProportional(KP_increment);
+  idlePID.setIntegral(KI_increment);
+  idlePID.setDerivative(KD_increment);
+  idlePID.setFeedForward(KFF_increment);
+  
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
+//    Serial.print((freq / 2) * 60);
+//    Serial.println(" RPM"); // display actual RPM value
     if(freq < 85){
       input = freq;
       if(idlePID.compute()){ // prevent nan or inf values from being sent to the valve
-        // set the tunings to match the rotary encoder values
-        idlePID.setProportional(KP_increment);
-        idlePID.setIntegral(KI_increment);
-        idlePID.setDerivative(KD_increment);
-        idlePID.setFeedForward(KFF_increment);
+        Serial.println("PID has computed");
         
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
 //          setpoint = COLD_SP;
@@ -207,79 +275,41 @@ void loop(){
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
         // Uncomment to view values
-        Serial.print("Mode: ");
-        Serial.print(currentMode);
-        Serial.print(", ");
-        Serial.print("KP = ");
-        Serial.print(KP_increment);
-        Serial.print(", ");
-        Serial.print("KI = ");
-        Serial.print(KI_increment);
-        Serial.print(", ");
-        Serial.print("KD = ");
-        Serial.print(KD_increment);
-        Serial.print(", ");
-        Serial.print("TEMP_PIN: ");
-        Serial.print(digitalRead(TEMP_PIN));
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(freq);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(idlePID.getSetpoint());
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+//        Serial.print("Mode: ");
+//        Serial.print(currentMode);
+//        Serial.print(", ");
+//        Serial.print("KP = ");
+//        Serial.print(KP_increment);
+//        Serial.print(", ");
+//        Serial.print("KI = ");
+//        Serial.print(KI_increment);
+//        Serial.print(", ");
+//        Serial.print("KD = ");
+//        Serial.print(KD_increment);
+//        Serial.print(", ");
+//        Serial.print("KFF = ");
+//        Serial.print(KFF_increment);
+//        Serial.print(", ");
+//        Serial.print("TEMP_PIN: ");
+//        Serial.print(digitalRead(TEMP_PIN));
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(freq);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(idlePID.getSetpoint());
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
   else{
     ledcWrite(PWM1_Ch, 120);                                          // set valve position to static value when the throttle is pressed
-
-//    Serial.print("inputFreq: ");
-//    Serial.print(freq);
-//    Serial.print(", ");
-//    Serial.print("setpoint: ");
-//    Serial.print(setpoint);
-//    Serial.print(", ");
-//    Serial.print("PWMout: ");
-//    Serial.println(output);
   }
 }
 
 // =================================rotary encoder stuff===========================================
-/**
- * Initializes the current and previous state of the encoder upon
- * reseting the system. Also, sets up the interrupt handler for channelA.
- **/
-void initializeEncoder() {
-    // Initialize the pins
-    pinMode(channelA, INPUT_PULLUP); // esp32
-    pinMode(channelB, INPUT_PULLUP); // esp32
-    
-    // Assign the callback function to both rising and falling edges of both channels
-    attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
-    attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
-    
-    // Don't really need to read the initial state for the encoder.  It should be 0x03
-    // since both channels of the rotary encoder are an 'open circuit' when 
-    // the rotary encoder sits in an detent. This means the value of the pin will be
-    // the default values ... the pull ups.
-    int chanA_state = digitalRead(channelA);  // read the value of the channelA pin
-    int chanB_state = digitalRead(channelB);  // read the value of the channelB pin
-    currentState = previousState = (chanA_state << 1) | chanB_state; // store state
-    
-    // Initialize the counter4x's
-    KPcounter4x = 193;
-    KIcounter4x = 5;
-    KDcounter4x = 0;
-    KFFcounter4x = 0;
-    
-    #ifdef DEBUG_VERIFY_INIT_STATE
-    Serial.printf("Initial State = %x\r\n", currentState);
-    #endif
-}
-
 
 
 // Encoder datasheet squarewave is inverted at mbed. Low in datasheet is open
@@ -329,6 +359,10 @@ void IRAM_ATTR encoder_callback() {
             KFFcounter = KFFcounter4x >> 2;
             break;
         }
+        KP_increment = (double)KPcounter / 100;
+        KI_increment = (double)KIcounter / 100;
+        KD_increment = (double)KDcounter / 100;
+        KFF_increment = (double)KFFcounter / 100;
     }
     
     previousState = currentState;
