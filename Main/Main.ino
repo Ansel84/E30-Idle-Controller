@@ -45,8 +45,8 @@
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP 30.0 // 900 RPM
-#define COLD_SP 40.5 // 1170 RPM
+#define WARM_SP 26.0 // 600 RPM
+#define COLD_SP 33.35 // 1000 RPM
 
 //==============Variables================
 // Frequency Counter
@@ -181,7 +181,9 @@ void setup(){
   idlePID.setIntegral(0.95);
   
   // Change maximum value of PID output capability
-  idlePID.setOutputLimits(0, 190);
+  idlePID.setOutputLimits(0, 255);
+
+  idlePID.setIntegratorLimits(-200, 200);
 
   // set how long in milliseconds the time is between PID outputs
   idlePID.setSampleTime(SAMPLE_TIME);
@@ -221,19 +223,17 @@ void loop(){
   Serial.print("TEMP_PIN: ");
   Serial.print(digitalRead(TEMP_PIN));
   Serial.print(", ");
-  Serial.print("TPS_PIN: ");
-  Serial.print(digitalRead(TPS_PIN));
-  Serial.print(", ");
+//  Serial.print("TPS_PIN: ");
+//  Serial.print(digitalRead(TPS_PIN));
+//  Serial.print("Calculated Ki: ");
+//  Serial.print(", ");
   Serial.print("inputFreq: ");
   Serial.print(idlePID.getInput());
   Serial.print(", ");
   Serial.print("setpoint: ");
   Serial.print(idlePID.getSetpoint());
   Serial.print(", ");
-  Serial.print("error: ");
-  Serial.print(idlePID.getSetpoint() - idlePID.getInput());
-  Serial.print(", ");
-  Serial.print("PWMout: ");
+  Serial.print("PID Output: ");
   Serial.println(idlePID.getOutput());
 
   // set the tunings to match the rotary encoder values
@@ -246,7 +246,7 @@ void loop(){
     // PID Loop
 //    Serial.print((freq / 2) * 60);
 //    Serial.println(" RPM"); // display actual RPM value
-    if(freq < 85){
+    if(freq < 100){
       input = freq;
       if(idlePID.compute()){ // prevent nan or inf values from being sent to the valve
         Serial.println("PID has computed");
