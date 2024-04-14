@@ -70,6 +70,7 @@ MovingAveragePlus<double> avg(10);
 // PID parameters definitions
 double input;         // freq is input
 double output = 120;  // output is PWM
+bool inverse = true; // tell if the PID controller should be in forward (false) or reverse (true) mode
 double kp = 1.9375;
 double ki = 0.5;
 double kd = 0;
@@ -153,7 +154,7 @@ void IRAM_ATTR Mode_ISR(){
 
 //=========create PID instance===========
 //PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE); // old PID library constructor
-PID idlePID(&setpoint, &input, &output, false);
+PID idlePID(&setpoint, &input, &output, inverse);
 
 void setup(){
   Serial.begin(115200);
