@@ -95,7 +95,7 @@ volatile uint16_t KFFcounter4x;
 //volatile uint16_t KFFcounter;
 uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
 uint16_t DRAM_ATTR KIcounter = 0.95;
-uint16_t DRAM_ATTR KDcounter = 0;
+uint16_t DRAM_ATTR KDcounter = 0.50;
 uint16_t DRAM_ATTR KFFcounter = 0;
 
 
@@ -249,21 +249,20 @@ void loop(){
 //    Serial.print((freq / 2) * 60);
 //    Serial.println(" RPM"); // display actual RPM value
     if(freq < 100){
-      input = freq;
+      input = avg.push(freq);
+      avg.push(input);
       if(idlePID.compute()){ // prevent nan or inf values from being sent to the valve
         Serial.println("PID has computed");
         
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
 //          setpoint = COLD_SP;
           idlePID.changeSetpoint(&cold_setpoint);
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
+          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set hot idle value
 //          setpoint = WARM_SP;
           idlePID.changeSetpoint(&warm_setpoint);
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
+          ledcWrite(PWM1_Ch, output);
         }
 
         // if error is less than set error, change k terms to flatten response
