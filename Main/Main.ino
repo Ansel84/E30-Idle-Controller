@@ -89,13 +89,15 @@ volatile uint16_t KPcounter4x;
 volatile uint16_t KIcounter4x;
 volatile uint16_t KDcounter4x;
 volatile uint16_t KFFcounter4x;
-volatile uint16_t KPcounter;
-volatile uint16_t KIcounter;
-volatile uint16_t KDcounter;
-volatile uint16_t KFFcounter;
-//uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
-//uint16_t DRAM_ATTR KIcounter = 0.95;
-//uint16_t DRAM_ATTR KDcounter = 0;
+//volatile uint16_t KPcounter;
+//volatile uint16_t KIcounter;
+//volatile uint16_t KDcounter;
+//volatile uint16_t KFFcounter;
+uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
+uint16_t DRAM_ATTR KIcounter = 0.95;
+uint16_t DRAM_ATTR KDcounter = 0;
+uint16_t DRAM_ATTR KFFcounter = 0;
+
 
 // PID coefficients that can be changed by the rotary encoder
 double KP_increment;
