@@ -249,8 +249,9 @@ void loop(){
 //    Serial.print((freq / 2) * 60);
 //    Serial.println(" RPM"); // display actual RPM value
     if(freq < 100){
-      input = avg.push(freq);
-      avg.push(input);
+      avg.push(freq);
+      input = avg.get();
+      
       if(idlePID.compute()){ // prevent nan or inf values from being sent to the valve
         Serial.println("PID has computed");
         
