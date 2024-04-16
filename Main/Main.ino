@@ -171,18 +171,22 @@ void loop(){
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
-      input = freq;
+      avg.push(freq);
+      input = avg.get();
+      
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
         idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
+          // avg.push(output);
+          // ledcWrite(PWM1_Ch, avg.get());
+          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set hot idle value
           setpoint = WARM_SP;
-          avg.push(output);
-          ledcWrite(PWM1_Ch, avg.get());
+          // avg.push(output);
+          // ledcWrite(PWM1_Ch, avg.get());
+          ledcWrite(PWM1_Ch, output);
         }
 
         // if error is less than set error, change k terms to flatten response
