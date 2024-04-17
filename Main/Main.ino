@@ -171,6 +171,7 @@ void loop(){
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
+      // moving average applied to input
       avg.push(freq);
       input = avg.get();
       
@@ -178,12 +179,14 @@ void loop(){
         idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
+          // moving average applied to output
           // avg.push(output);
           // ledcWrite(PWM1_Ch, avg.get());
           ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set hot idle value
           setpoint = WARM_SP;
+          // moving average applied to output
           // avg.push(output);
           // ledcWrite(PWM1_Ch, avg.get());
           ledcWrite(PWM1_Ch, output);
