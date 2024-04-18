@@ -320,15 +320,15 @@ void IRAM_ATTR encoder_callback() {
         // This secondary counter variable will produce a consecutive count.
         switch(currentMode){
           case KP:
-            KPcounter4x += (delta == 0) ? -1 : 1;
+            KPcounter4x += (delta == 0) ? -KP_increment : KP_increment;
             KPcounter = KPcounter4x >> 2;
             break;
           case KI:
-            KIcounter4x += (delta == 0) ? -1 : 1;
+            KIcounter4x += (delta == 0) ? -KI_increment : KI_increment;
             KIcounter = KIcounter4x >> 2;
             break;
           case KD:
-            KDcounter4x += (delta == 0) ? -1 : 1;
+            KDcounter4x += (delta == 0) ? -KD_increment : KD_increment;
             KDcounter = KDcounter4x >> 2;
             break;
         }
