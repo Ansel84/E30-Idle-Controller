@@ -40,6 +40,11 @@
 #define KI 1
 #define KD 2
 
+// PID increment values
+#define KP_increment 0.01
+#define KI_increment 0.01
+#define KD_increment 0.01
+
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
@@ -95,9 +100,9 @@ volatile uint16_t KDcounter;
 //uint16_t DRAM_ATTR KDcounter = 0;
 
 // PID coefficients that can be changed by the rotary encoder
-double KP_increment;
-double KI_increment;
-double KD_increment;
+// double KP_increment;
+// double KI_increment;
+// double KD_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -169,9 +174,9 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-  KP_increment = (double)KPcounter / 100;
-  KI_increment = (double)KIcounter / 100;
-  KD_increment = (double)KDcounter / 100;
+  // KP_increment = (double)KPcounter / 100;
+  // KI_increment = (double)KIcounter / 100;
+  // KD_increment = (double)KDcounter / 100;
 
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
@@ -181,7 +186,7 @@ void loop(){
       input = avg.get();
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
+        idlePID.SetTunings(KPcounter, KIcounter, KDcounter); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
