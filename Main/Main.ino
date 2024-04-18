@@ -20,8 +20,8 @@
   Documentation: https://playground.arduino.cc/Code/PIDLibrary/
 */
 
-#include <PID_v1.h>
-#include <MovingAveragePlus.h>
+#include "PID_v1.h"
+#include "MovingAveragePlus.h"
 
 #define PWM1_Ch    0
 #define PWM1_Res   8
