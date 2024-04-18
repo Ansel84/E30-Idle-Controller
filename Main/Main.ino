@@ -42,6 +42,12 @@
 #define KD 2
 #define KFF 3
 
+// PID increment values
+#define KP_increment 0.01
+#define KI_increment 0.01
+#define KD_increment 0.01
+#define KFF_increment 0.01
+
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
@@ -68,7 +74,7 @@ const int OUTPUT_PIN = 21;
 MovingAveragePlus<double> avg(10);
 
 // PID parameters definitions
-double input;         // freq is input
+double input;         // allow for input to 
 double output = 120;  // output is PWM
 bool inverse = true; // tell if the PID controller should be in forward (false) or reverse (true) mode
 double kp = 1.9375;
@@ -95,15 +101,15 @@ volatile uint16_t KFFcounter4x;
 //volatile uint16_t KFFcounter;
 uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
 uint16_t DRAM_ATTR KIcounter = 0.95;
-uint16_t DRAM_ATTR KDcounter = 0.50;
+uint16_t DRAM_ATTR KDcounter = 0;
 uint16_t DRAM_ATTR KFFcounter = 0;
 
 
 // PID coefficients that can be changed by the rotary encoder
-double KP_increment;
-double KI_increment;
-double KD_increment;
-double KFF_increment;
+// double KP_increment;
+// double KI_increment;
+// double KD_increment;
+// double KFF_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -239,10 +245,10 @@ void loop(){
   Serial.println(idlePID.getOutput());
 
   // set the tunings to match the rotary encoder values
-  idlePID.setProportional(KP_increment);
-  idlePID.setIntegral(KI_increment);
-  idlePID.setDerivative(KD_increment);
-  idlePID.setFeedForward(KFF_increment);
+  idlePID.setProportional(KPcounter);
+  idlePID.setIntegral(KIcounter);
+  idlePID.setDerivative(KDcounter);
+  idlePID.setFeedForward(KFFcounter);
   
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
@@ -346,26 +352,26 @@ void IRAM_ATTR encoder_callback() {
         // This secondary counter variable will produce a consecutive count.
         switch(currentMode){
           case KP:
-            KPcounter4x += (delta == 0) ? -1 : 1;
+            KPcounter4x += (delta == 0) ? -KP_increment : KP_increment;
             KPcounter = KPcounter4x >> 2;
             break;
           case KI:
-            KIcounter4x += (delta == 0) ? -1 : 1;
+            KIcounter4x += (delta == 0) ? -KI_increment : KI_increment;
             KIcounter = KIcounter4x >> 2;
             break;
           case KD:
-            KDcounter4x += (delta == 0) ? -1 : 1;
+            KDcounter4x += (delta == 0) ? -KD_increment : KD_increment;
             KDcounter = KDcounter4x >> 2;
             break;
           case KFF:
-            KFFcounter4x += (delta == 0) ? -1 : 1;
+            KFFcounter4x += (delta == 0) ? -KFF_increment : KFF_increment;
             KFFcounter = KFFcounter4x >> 2;
             break;
         }
-        KP_increment = (double)KPcounter / 100;
-        KI_increment = (double)KIcounter / 100;
-        KD_increment = (double)KDcounter / 100;
-        KFF_increment = (double)KFFcounter / 100;
+        // KP_increment = (double)KPcounter / 100;
+        // KI_increment = (double)KIcounter / 100;
+        // KD_increment = (double)KDcounter / 100;
+        // KFF_increment = (double)KFFcounter / 100;
     }
     
     previousState = currentState;
