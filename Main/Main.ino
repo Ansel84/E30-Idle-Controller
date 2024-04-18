@@ -77,7 +77,7 @@ MovingAveragePlus<double> avg(10);
 
 // PID parameters definitions
 double input;         // freq is input
-double output = 120;  // output is PWM
+double output = 120;  // output is PWM duty cycle
 double kp = 1.9375;
 double ki = 0.5;
 double kd = 0;
