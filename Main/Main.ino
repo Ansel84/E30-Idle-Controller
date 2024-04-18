@@ -181,6 +181,7 @@ void loop(){
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
+      idlePID.SetMode(AUTOMATIC); // set mode to auto for PID to calculate
       // moving average applied to input
       avg.push(freq);
       input = avg.get();
@@ -241,6 +242,7 @@ void loop(){
     }
   }
   else{
+    idlePID.SetMode(MANUAL); // set mode to manual so PID stops
     ledcWrite(PWM1_Ch, 120);                                          // set valve position to static value when the throttle is pressed
 
 //    Serial.print("inputFreq: ");
