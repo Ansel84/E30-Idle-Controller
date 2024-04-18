@@ -283,8 +283,8 @@ void initializeEncoder() {
     currentState = previousState = (chanA_state << 1) | chanB_state; // store state
     
     // Initialize the counter4x's
-    KPcounter4x = 193;
-    KIcounter4x = 5;
+    KPcounter4x = 0;
+    KIcounter4x = 0;
     KDcounter4x = 0;
     
     #ifdef DEBUG_VERIFY_INIT_STATE
