@@ -43,8 +43,13 @@
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP 30 // 900 RPM
-#define COLD_SP 40.5 // 1170 RPM
+#define WARM_SP_RPM 650
+#define COLD_SP_RPM 1000
+// #define WARM_SP 26.0 // 600 RPM
+// #define COLD_SP 33.35 // 1000 RPM
+
+double WARM_SP = WARM_SP_RPM / 30;
+double COLD_SP = COLD_SP_RPM / 30;
 
 //==============Variables================
 // Frequency Counter
