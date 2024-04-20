@@ -41,15 +41,15 @@
 #define KD 2
 
 // PID increment values
-#define KP_increment 0.01
-#define KI_increment 0.01
-#define KD_increment 0.01
+//#define KP_increment 0.01
+//#define KI_increment 0.01
+//#define KD_increment 0.01
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP_RPM 650
-#define COLD_SP_RPM 1000
+#define WARM_SP_RPM 750
+#define COLD_SP_RPM 1100
 // #define WARM_SP 26.0 // 600 RPM
 // #define COLD_SP 33.35 // 1000 RPM
 
@@ -73,7 +73,8 @@ const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH w
 const int OUTPUT_PIN = 21;
 
 // moving average
-MovingAveragePlus<double> avg(10);
+MovingAveragePlus<double> avgInput(5);
+MovingAveragePlus<double> avgOutput(5);
 
 // PID parameters definitions
 double input;         // freq is input
@@ -100,9 +101,9 @@ volatile uint16_t KDcounter;
 //uint16_t DRAM_ATTR KDcounter = 0;
 
 // PID coefficients that can be changed by the rotary encoder
-// double KP_increment;
-// double KI_increment;
-// double KD_increment;
+ double KP_increment;
+ double KI_increment;
+ double KD_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -174,33 +175,29 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-  // KP_increment = (double)KPcounter / 100;
-  // KI_increment = (double)KIcounter / 100;
-  // KD_increment = (double)KDcounter / 100;
-
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
       idlePID.SetMode(AUTOMATIC); // set mode to auto for PID to calculate
       // moving average applied to input
-      avg.push(freq);
-      input = avg.get();
+      avgInput.push(freq);
+      input = avgInput.get();
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        idlePID.SetTunings(KPcounter, KIcounter, KDcounter); // set the tunings to match the rotary encoder values
+        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
-          // avg.push(output);
-          // ledcWrite(PWM1_Ch, avg.get());
-          ledcWrite(PWM1_Ch, output);
+           avgOutput.push(output);
+           ledcWrite(PWM1_Ch, avgOutput.get());
+//          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set hot idle value
           setpoint = WARM_SP;
           // moving average applied to output
-          // avg.push(output);
-          // ledcWrite(PWM1_Ch, avg.get());
-          ledcWrite(PWM1_Ch, output);
+           avgOutput.push(output);
+           ledcWrite(PWM1_Ch, avgOutput.get());
+//          ledcWrite(PWM1_Ch, output);
         }
 
         // if error is less than set error, change k terms to flatten response
@@ -219,19 +216,22 @@ void loop(){
         Serial.print(currentMode);
         Serial.print(", ");
         Serial.print("KP = ");
-        Serial.print(KP_increment);
+//        Serial.print(KP_increment);
+        Serial.print(idlePID.GetKp());
         Serial.print(", ");
         Serial.print("KI = ");
-        Serial.print(KI_increment);
+//        Serial.print(KI_increment);
+        Serial.print(idlePID.GetKi());
         Serial.print(", ");
         Serial.print("KD = ");
-        Serial.print(KD_increment);
+//        Serial.print(KD_increment);
+        Serial.print(idlePID.GetKd());
         Serial.print(", ");
         Serial.print("TEMP_PIN: ");
         Serial.print(digitalRead(TEMP_PIN));
         Serial.print(", ");
         Serial.print("inputFreq: ");
-        Serial.print(freq);
+        Serial.print(input);
         Serial.print(", ");
         Serial.print("setpoint: ");
         Serial.print(setpoint);
@@ -327,18 +327,21 @@ void IRAM_ATTR encoder_callback() {
         // This secondary counter variable will produce a consecutive count.
         switch(currentMode){
           case KP:
-            KPcounter4x += (delta == 0) ? -KP_increment : KP_increment;
+            KPcounter4x += (delta == 0) ? -1 : 1;
             KPcounter = KPcounter4x >> 2;
             break;
           case KI:
-            KIcounter4x += (delta == 0) ? -KI_increment : KI_increment;
+            KIcounter4x += (delta == 0) ? -1 : 1;
             KIcounter = KIcounter4x >> 2;
             break;
           case KD:
-            KDcounter4x += (delta == 0) ? -KD_increment : KD_increment;
+            KDcounter4x += (delta == 0) ? -1 : 1;
             KDcounter = KDcounter4x >> 2;
             break;
         }
+        KP_increment = (double)KPcounter / 100;
+        KI_increment = (double)KIcounter / 100;
+        KD_increment = (double)KDcounter / 100;
     }
     
     previousState = currentState;
