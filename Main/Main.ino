@@ -28,6 +28,11 @@
 #define PWM1_Freq  1000
 
 // PID stuff
+
+// feed forward logic threshold limits
+#define FFTHRESH_HI_RPM 550
+#define FFTHRESH_LO_RPM 450
+
 #define SAMPLE_TIME 100
 
 #define WAIT_TIME 250 //msec
@@ -47,16 +52,21 @@
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
-#define DEBOUNCE_WINDOW 250
+#define DEBOUNCE_WINDOW 250 // msec
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP_RPM 750
-#define COLD_SP_RPM 1100
-// #define WARM_SP 26.0 // 600 RPM
-// #define COLD_SP 33.35 // 1000 RPM
+#define WARM_SP_RPM 750 // RPM
+#define COLD_SP_RPM 1100 // RPM
 
 double WARM_SP = WARM_SP_RPM / 30;
 double COLD_SP = COLD_SP_RPM / 30;
+
+double FFTHRESH_HI = FFTHRESH_HI_RPM / 30;
+double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
+
+// feed forward timer duration
+#define FFDURATION 1000
+double ffmillis = millis();
 
 //==============Variables================
 // Frequency Counter
@@ -111,6 +121,7 @@ volatile uint16_t KDcounter;
 // initialized to KP mode for adjusting the P term first
 int currentMode = KP;
 
+// mode button debounce
 double lastMillis = millis();
 
 //==============Functions================
@@ -183,8 +194,25 @@ void loop(){
   freq = 40000000.00 / PeriodCount;
 
   if(digitalRead(TPS_PIN) == HIGH){
+
+    if(freq < idlePID.GetSetpoint() + FFTHRESH_HI && freq > idlePID.GetSetpoint() + FFTHRESH_LO){
+      ffmillis = millis();
+      while(millis() - ffmillis <= FFDURATION){
+        // in ~1000 ms the engine will be at the idle setpoint
+        idlePID.SetMode(MANUAL);
+        if(digitalRead(TEMP_PIN) != HIGH){
+          // enigne temperature is cold
+          output = 115;
+        }
+        else{
+          // enigne temperature is warm
+          output = 120;
+        }
+        ledcWrite(PWM1_Ch, output);
+      }
+    }
     // PID Loop
-    if(freq < 85){
+    else if(freq < 85){
       idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
       // moving average applied to input
       avgInput.push(freq);
