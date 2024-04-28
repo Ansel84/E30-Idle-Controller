@@ -55,10 +55,11 @@ class PID
 										  
   //Display functions ****************************************************************
 	double GetKp();						  // These functions query the pid for interal values.
-	double GetKi();						  //  they were created mainly for the pid front-end,
+	double GetKi();						  // they were created mainly for the pid front-end,
 	double GetKd();						  // where it's important to know what is actually 
-	int GetMode();						  //  inside the PID.
-	int GetDirection();					  //
+	int GetMode();						  // inside the PID.
+	int GetDirection();					
+  double GetSetpoint();
 
   private:
 	void Initialize();
@@ -87,4 +88,3 @@ class PID
 	bool inAuto, pOnE;
 };
 #endif
-
