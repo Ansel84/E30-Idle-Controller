@@ -47,6 +47,8 @@
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
+#define DEBOUNCE_WINDOW 250
+
 // idle speed setpoints for hot and cold start scenarios
 #define WARM_SP_RPM 750
 #define COLD_SP_RPM 1100
@@ -109,6 +111,8 @@ volatile uint16_t KDcounter;
 // initialized to KP mode for adjusting the P term first
 int currentMode = KP;
 
+double lastMillis = millis();
+
 //==============Functions================
 // Interrupt
 void IRAM_ATTR handleRPMInterrupt(){
@@ -118,7 +122,10 @@ void IRAM_ATTR handleRPMInterrupt(){
 }
 
 void IRAM_ATTR Mode_ISR(){
-  currentMode = (currentMode + 1) % 3;
+  if (millis() - lastMillis > DEBOUNCE_WINDOW){
+    currentMode = (currentMode + 1) % 3;
+  }
+  lastMillis = millis();
 }
 
 //=========create PID instance===========
@@ -178,7 +185,7 @@ void loop(){
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
-      idlePID.SetMode(AUTOMATIC); // set mode to auto for PID to calculate
+      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
       // moving average applied to input
       avgInput.push(freq);
       input = avgInput.get();
