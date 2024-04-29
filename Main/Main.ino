@@ -55,8 +55,8 @@
 #define DEBOUNCE_WINDOW 250 // msec
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP_RPM 750 // RPM
-#define COLD_SP_RPM 1100 // RPM
+#define WARM_SP_RPM 850 // RPM
+#define COLD_SP_RPM 1200 // RPM
 
 double WARM_SP = WARM_SP_RPM / 30;
 double COLD_SP = COLD_SP_RPM / 30;
@@ -170,9 +170,9 @@ void setup(){
   idlePID.SetSampleTime(SAMPLE_TIME);
 
   // first working numbers
-//  kp = 1.375;
-//  ki = 0.23;
-//  kd = 0;
+  kp = 1.90;
+  ki = 0.60;
+  kd = 0;
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -193,20 +193,50 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.print(idlePID.GetKp());
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(idlePID.GetKi());
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.print(idlePID.GetKd());
+  Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
+  Serial.print("inputFreq: ");
+  Serial.print(input);
+  Serial.print(", ");
+  Serial.print("setpoint: ");
+  Serial.print(setpoint);
+  Serial.print(", ");
+  Serial.print("GetsStpoint(): ");
+  Serial.print(idlePID.GetSetpoint());
+  Serial.print(", ");
+  Serial.print("PWMout: ");
+  Serial.println(output);
+
   if(digitalRead(TPS_PIN) == HIGH){
 
-    if(freq < idlePID.GetSetpoint() + FFTHRESH_HI && freq > idlePID.GetSetpoint() + FFTHRESH_LO){
+    if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
       ffmillis = millis();
       while(millis() - ffmillis <= FFDURATION){
+        Serial.print("Catching Idle, ");
+        Serial.print("output: ");
+        Serial.println(output);
         // in ~1000 ms the engine will be at the idle setpoint
         idlePID.SetMode(MANUAL);
         if(digitalRead(TEMP_PIN) != HIGH){
           // enigne temperature is cold
-          output = 115;
+          output = 130;
         }
         else{
           // enigne temperature is warm
-          output = 120;
+          output = 140;
         }
         ledcWrite(PWM1_Ch, output);
       }
@@ -219,7 +249,7 @@ void loop(){
       input = avgInput.get();
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
+//        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
@@ -247,38 +277,36 @@ void loop(){
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
         // Uncomment to view values
-        Serial.print("Mode: ");
-        Serial.print(currentMode);
-        Serial.print(", ");
-        Serial.print("KP = ");
-//        Serial.print(KP_increment);
-        Serial.print(idlePID.GetKp());
-        Serial.print(", ");
-        Serial.print("KI = ");
-//        Serial.print(KI_increment);
-        Serial.print(idlePID.GetKi());
-        Serial.print(", ");
-        Serial.print("KD = ");
-//        Serial.print(KD_increment);
-        Serial.print(idlePID.GetKd());
-        Serial.print(", ");
-        Serial.print("TEMP_PIN: ");
-        Serial.print(digitalRead(TEMP_PIN));
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(input);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+//        Serial.print("Mode: ");
+//        Serial.print(currentMode);
+//        Serial.print(", ");
+//        Serial.print("KP = ");
+//        Serial.print(idlePID.GetKp());
+//        Serial.print(", ");
+//        Serial.print("KI = ");
+//        Serial.print(idlePID.GetKi());
+//        Serial.print(", ");
+//        Serial.print("KD = ");
+//        Serial.print(idlePID.GetKd());
+//        Serial.print(", ");
+//        Serial.print("TEMP_PIN: ");
+//        Serial.print(digitalRead(TEMP_PIN));
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(input);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(setpoint);
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
   else{
     idlePID.SetMode(MANUAL); // set mode to manual so PID stops
-    ledcWrite(PWM1_Ch, 120);                                          // set valve position to static value when the throttle is pressed
+    output = 140;
+    ledcWrite(PWM1_Ch, output);                                          // set valve position to static value when the throttle is pressed
 
 //    Serial.print("inputFreq: ");
 //    Serial.print(freq);
