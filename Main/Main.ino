@@ -169,7 +169,7 @@ void setup(){
   // set how long in milliseconds the time is between PID outputs
   idlePID.SetSampleTime(SAMPLE_TIME);
 
-  // first working numbers
+  // working numbers
   kp = 1.90;
   ki = 0.60;
   kd = 0;
