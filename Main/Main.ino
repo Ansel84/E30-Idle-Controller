@@ -169,7 +169,7 @@ void setup(){
   // set how long in milliseconds the time is between PID outputs
   idlePID.SetSampleTime(SAMPLE_TIME);
 
-  // working numbers
+  // working PID numbers
   kp = 1.90;
   ki = 0.60;
   kd = 0;
@@ -222,6 +222,7 @@ void loop(){
 
   if(digitalRead(TPS_PIN) == HIGH){
 
+    // Manual Feed Forward Code
     if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
       ffmillis = millis();
       while(millis() - ffmillis <= FFDURATION){
@@ -241,6 +242,7 @@ void loop(){
         ledcWrite(PWM1_Ch, output);
       }
     }
+
     // PID Loop
     else if(freq < 85){
       idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
@@ -249,7 +251,7 @@ void loop(){
       input = avgInput.get();
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
-//        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // set the tunings to match the rotary encoder values
+//        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
         if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
@@ -276,7 +278,7 @@ void loop(){
 //          avg.push(output);
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
-        // Uncomment to view values
+        // Uncomment to tune
 //        Serial.print("Mode: ");
 //        Serial.print(currentMode);
 //        Serial.print(", ");
@@ -306,7 +308,7 @@ void loop(){
   else{
     idlePID.SetMode(MANUAL); // set mode to manual so PID stops
     output = 140;
-    ledcWrite(PWM1_Ch, output);                                          // set valve position to static value when the throttle is pressed
+    ledcWrite(PWM1_Ch, output); // set valve position to static value when the throttle is pressed
 
 //    Serial.print("inputFreq: ");
 //    Serial.print(freq);
@@ -326,16 +328,10 @@ void loop(){
  **/
 void initializeEncoder() {
     // Initialize the pins
-//    channelA.mode(PullUp);
-//    channelB.mode(PullUp);
     pinMode(channelA, INPUT_PULLUP); // esp32
     pinMode(channelB, INPUT_PULLUP); // esp32
     
     // Assign the callback function to both rising and falling edges of both channels
-//    channelA.rise(&encoder_callback);
-//    channelA.fall(&encoder_callback);
-//    channelB.rise(&encoder_callback);
-//    channelB.fall(&encoder_callback);
     attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
     attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
     
