@@ -20,11 +20,54 @@
   Documentation: https://playground.arduino.cc/Code/PIDLibrary/
 */
 
-#include <PID_v1.h>
+#include "PID_v1.h"
+#include "MovingAveragePlus.h"
 
 #define PWM1_Ch    0
 #define PWM1_Res   8
 #define PWM1_Freq  1000
+
+// PID stuff
+
+// feed forward logic threshold limits
+#define FFTHRESH_HI_RPM 550
+#define FFTHRESH_LO_RPM 450
+
+#define SAMPLE_TIME 100
+
+#define WAIT_TIME 250 //msec
+
+#define channelA 13                              // rotary encoder input a
+#define channelB 12                              // rotary encoder input b
+
+// encoder modes
+#define KP 0
+#define KI 1
+#define KD 2
+
+// PID increment values
+//#define KP_increment 0.01
+//#define KI_increment 0.01
+//#define KD_increment 0.01
+
+#define MODE_PIN 14                              // pin used for button to cycle through encoder modes
+
+#define DEBOUNCE_WINDOW 250 // msec
+
+// idle speed setpoints for hot and cold start scenarios
+#define WARM_SP_RPM 850 // RPM
+#define COLD_SP_RPM 1200 // RPM
+
+double WARM_SP = WARM_SP_RPM / 30;
+double COLD_SP = COLD_SP_RPM / 30;
+
+double FFTHRESH_HI = FFTHRESH_HI_RPM / 30;
+double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
+
+// feed forward timer duration
+#define FFDURATION 1000
+double ffmillis = millis();
+
 
 //==============Variables================
 // Frequency Counter
@@ -35,25 +78,66 @@ float             freq = 0;                       // frequency
 
 hw_timer_t * timer = NULL;                        // pointer to a variable of type hw_timer_t
 
-// TPS Input pin
-const int TPS_PIN = 23;
+// Input Pins
+const int TPS_PIN = 23;                           // TPS
+const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
 
-// PID output pin
+// PID Output Pin
 const int OUTPUT_PIN = 21;
+
+// moving average
+MovingAveragePlus<double> avgInput(5);
+MovingAveragePlus<double> avgOutput(5);
 
 // PID parameters definitions
 double input;         // freq is input
-double output = 100;  // output is PWM
-double kp, ki, kd;
-double setpoint;
+double output = 120;  // output is PWM duty cycle
+double kp = 1.9375;
+double ki = 0.5;
+double kd = 0;
+double setpoint = WARM_SP;
+
+// encoder function initialization
+void initializeEncoder();
+void IRAM_ATTR encoder_callback();
+
+uint8_t currentState;
+uint8_t previousState;
+volatile uint16_t KPcounter4x;
+volatile uint16_t KIcounter4x;
+volatile uint16_t KDcounter4x;
+volatile uint16_t KPcounter;
+volatile uint16_t KIcounter;
+volatile uint16_t KDcounter;
+//uint16_t DRAM_ATTR KPcounter = 2.40; // remove volatile to see if this fixes the initialization problem (it did not)
+//uint16_t DRAM_ATTR KIcounter = 0.95;
+//uint16_t DRAM_ATTR KDcounter = 0;
+
+// PID coefficients that can be changed by the rotary encoder
+ double KP_increment;
+ double KI_increment;
+ double KD_increment;
+
+// keep track of current encoder mode
+// initialized to KP mode for adjusting the P term first
+int currentMode = KP;
+
+// mode button debounce
+double lastMillis = millis();
 
 //==============Functions================
 // Interrupt
-void IRAM_ATTR handleInterrupt()
-{
+void IRAM_ATTR handleRPMInterrupt(){
   uint64_t TempVal = timerRead(timer);            // value of timer at interrupt
   PeriodCount = TempVal - StartValue;             // period count between rising edges
   StartValue = TempVal;                           // puts latest reading as start for next calculation
+}
+
+void IRAM_ATTR Mode_ISR(){
+  if (millis() - lastMillis > DEBOUNCE_WINDOW){
+    currentMode = (currentMode + 1) % 3;
+  }
+  lastMillis = millis();
 }
 
 //=========create PID instance===========
@@ -62,10 +146,13 @@ PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
 void setup(){
   Serial.begin(115200);
 
-  // ==Frequency counter interrupt setup==
-  pinMode(interruptPin, INPUT);                                       // sets pin as input
+  // rotary encoder setup
+  initializeEncoder();
 
-  attachInterrupt(interruptPin, handleInterrupt, FALLING);            // attaches pin to interrupt on Falling Edge
+  // ==Frequency counter interrupt setup==
+  pinMode(interruptPin, INPUT_PULLUP);                                // sets pin as input in the pull up configuration
+  
+  attachInterrupt(interruptPin, handleRPMInterrupt, FALLING);         // attaches pin to interrupt on Falling Edge
   timer = timerBegin(0, 2, true);                                     // configure timer
   // 0 = first timer
   // 2 is prescaler so 80 MHZ divided by 2 = 40 MHZ signal
@@ -73,54 +160,256 @@ void setup(){
   timerStart(timer);                                                  // starts the timer
 
   // =============PID setup===============
-  ledcAttachPin(OUTPUT_PIN, PWM1_Ch);
+  ledcAttachPin(OUTPUT_PIN, PWM1_Ch);                                 // use ledc instead of pinMode so that output frequency is settable on ESP32
   ledcSetup(PWM1_Ch, PWM1_Freq, PWM1_Res);
+  
 
-  // PID parameters
-  kp = 1.3;
-  ki = 2.65;
-  kd = 0.1;
+  // Change maximum value of PID output capability
+  idlePID.SetOutputLimits(0, 190);
 
-  // first working numbers
-//  kp = 1.375;
-//  ki = 0.23;
-//  kd = 0;
-  setpoint = 35;      // target idle of 35 Hz
+  // set how long in milliseconds the time is between PID outputs
+  idlePID.SetSampleTime(SAMPLE_TIME);
+
+  // working PID numbers
+  kp = 1.90;
+  ki = 0.60;
+  kd = 0;
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
 
   // Set PID values
-  idlePID.SetTunings(kp, ki, kd);
+  //idlePID.SetTunings(kp, ki, kd);
 
-// Setup for tps signal pin
+  // Setup for input pins
   pinMode(TPS_PIN, INPUT);
+  pinMode(TEMP_PIN, INPUT);
+
+  // ==encoder mode switch pin interrupt setup==
+  pinMode(MODE_PIN, INPUT_PULLUP);
+  attachInterrupt(MODE_PIN, Mode_ISR, RISING);
 }
 
 void loop(){
 // calculate frequency
-  freq = 40000000.00 / PeriodCount;                                         // calculate frequency
+  freq = 40000000.00 / PeriodCount;
+
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.print(idlePID.GetKp());
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(idlePID.GetKi());
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.print(idlePID.GetKd());
+  Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
+  Serial.print("inputFreq: ");
+  Serial.print(input);
+  Serial.print(", ");
+  Serial.print("setpoint: ");
+  Serial.print(setpoint);
+  Serial.print(", ");
+  Serial.print("GetsStpoint(): ");
+  Serial.print(idlePID.GetSetpoint());
+  Serial.print(", ");
+  Serial.print("PWMout: ");
+  Serial.println(output);
 
   if(digitalRead(TPS_PIN) == HIGH){
-    // PID Loop
-    if(freq < 100){
-      input = freq;
-      if(idlePID.Compute()){
-        ledcWrite(PWM1_Ch, output);                                         // set the output pin to the PWM value determined by the output variable
 
-        // Uncomment to view values
-        Serial.print("inputFreq: ");
-        Serial.print(input);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
+    // Manual Feed Forward Code
+    if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
+      ffmillis = millis();
+      while(millis() - ffmillis <= FFDURATION){
+        Serial.print("Catching Idle, ");
+        Serial.print("output: ");
         Serial.println(output);
+        // in ~1000 ms the engine will be at the idle setpoint
+        idlePID.SetMode(MANUAL);
+        if(digitalRead(TEMP_PIN) != HIGH){
+          // enigne temperature is cold
+          output = 130;
+        }
+        else{
+          // enigne temperature is warm
+          output = 140;
+        }
+        ledcWrite(PWM1_Ch, output);
+      }
+    }
+
+    // PID Loop
+    else if(freq < 85){
+      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
+      // moving average applied to input
+      avgInput.push(freq);
+      input = avgInput.get();
+      
+      if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
+//        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
+        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
+          setpoint = COLD_SP;
+          // moving average applied to output
+           avgOutput.push(output);
+           ledcWrite(PWM1_Ch, avgOutput.get());
+//          ledcWrite(PWM1_Ch, output);
+        }
+        else{ // if engine temperature is warm/hot, set hot idle value
+          setpoint = WARM_SP;
+          // moving average applied to output
+           avgOutput.push(output);
+           ledcWrite(PWM1_Ch, avgOutput.get());
+//          ledcWrite(PWM1_Ch, output);
+        }
+
+        // if error is less than set error, change k terms to flatten response
+//        if(abs(input - setpoint) / setpoint <= 0.3){
+//          idlePID.SetTunings(kp, ki, kd);
+//          avg.push(output);
+//          ledcWrite(PWM1_Ch, avg.get());
+//        }
+//        else{
+//          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
+//          avg.push(output);
+//          ledcWrite(PWM1_Ch, avg.get());
+//        }
+        // Uncomment to tune
+//        Serial.print("Mode: ");
+//        Serial.print(currentMode);
+//        Serial.print(", ");
+//        Serial.print("KP = ");
+//        Serial.print(idlePID.GetKp());
+//        Serial.print(", ");
+//        Serial.print("KI = ");
+//        Serial.print(idlePID.GetKi());
+//        Serial.print(", ");
+//        Serial.print("KD = ");
+//        Serial.print(idlePID.GetKd());
+//        Serial.print(", ");
+//        Serial.print("TEMP_PIN: ");
+//        Serial.print(digitalRead(TEMP_PIN));
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(input);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(setpoint);
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
   else{
-    ledcWrite(PWM1_Ch, 120);                                                  // set output to fully open the valve when the throttle is pressed
+    idlePID.SetMode(MANUAL); // set mode to manual so PID stops
+    output = 140;
+    ledcWrite(PWM1_Ch, output); // set valve position to static value when the throttle is pressed
+
+//    Serial.print("inputFreq: ");
+//    Serial.print(freq);
+//    Serial.print(", ");
+//    Serial.print("setpoint: ");
+//    Serial.print(setpoint);
+//    Serial.print(", ");
+//    Serial.print("PWMout: ");
+//    Serial.println(output);
   }
+}
+
+// =================================rotary encoder stuff===========================================
+/**
+ * Initializes the current and previous state of the encoder upon
+ * reseting the system. Also, sets up the interrupt handler for channelA.
+ **/
+void initializeEncoder() {
+    // Initialize the pins
+    pinMode(channelA, INPUT_PULLUP); // esp32
+    pinMode(channelB, INPUT_PULLUP); // esp32
+    
+    // Assign the callback function to both rising and falling edges of both channels
+    attachInterrupt(digitalPinToInterrupt(channelA), encoder_callback, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(channelB), encoder_callback, CHANGE);
+    
+    // Don't really need to read the initial state for the encoder.  It should be 0x03
+    // since both channels of the rotary encoder are an 'open circuit' when 
+    // the rotary encoder sits in an detent. This means the value of the pin will be
+    // the default values ... the pull ups.
+    int chanA_state = digitalRead(channelA);  // read the value of the channelA pin
+    int chanB_state = digitalRead(channelB);  // read the value of the channelB pin
+    currentState = previousState = (chanA_state << 1) | chanB_state; // store state
+    
+    // Initialize the counter4x's
+    KPcounter4x = 0;
+    KIcounter4x = 0;
+    KDcounter4x = 0;
+    
+    #ifdef DEBUG_VERIFY_INIT_STATE
+    Serial.printf("Initial State = %x\r\n", currentState);
+    #endif
+}
+
+
+
+// Encoder datasheet squarewave is inverted at mbed. Low in datasheet is open
+// circuit so the mbed PullUps go into effect and produce '1' at the pin. 
+// High on the datasheet is closed circuit so the encoder grounds the pin down 
+// and produces a '0' at the pin.
+// Clockwise sequence:         11, 01, 00, 10
+//                              3   1   0   2
+// Counter clockwise sequence: 11, 10, 00, 01
+//                              3   2   0   1
+void IRAM_ATTR encoder_callback() {
+    uint8_t delta = 0;
+    uint8_t chanA_state = digitalRead(channelA);  // read the value of the channelA pin
+    uint8_t chanB_state = digitalRead(channelB);  // read the value of the channelB pin
+    currentState = (chanA_state << 1) | chanB_state;  // get new state
+    
+    #ifdef DEBUG_PRINT_STATES
+    Serial.printf("states: %i, %i\r\n", previousState, currentState);
+    #endif
+    
+    // first condition verifies that only a single bit has changed (gray code!)
+    // second condition verifies that we have a new state
+    if (((currentState ^ previousState) != 0x3) && (currentState != previousState)) {
+        // (bit_0 of previousState) ^ (bit_1 of currentState) indicates direction
+        // delta = 1 if clockwise rotation
+        // delta = 0 if counterclockwise rotation
+        delta = (previousState & 0x1) ^ ((currentState & 0x2) >> 1);
+
+        // Since this interrupt is called 4x per detent, the counter4x 
+        // value will increment by ~4 with each click of the shaft.
+        // This secondary counter variable will produce a consecutive count.
+        switch(currentMode){
+          case KP:
+            KPcounter4x += (delta == 0) ? -1 : 1;
+            KPcounter = KPcounter4x >> 2;
+            break;
+          case KI:
+            KIcounter4x += (delta == 0) ? -1 : 1;
+            KIcounter = KIcounter4x >> 2;
+            break;
+          case KD:
+            KDcounter4x += (delta == 0) ? -1 : 1;
+            KDcounter = KDcounter4x >> 2;
+            break;
+        }
+        KP_increment = (double)KPcounter / 100;
+        KI_increment = (double)KIcounter / 100;
+        KD_increment = (double)KDcounter / 100;
+    }
+    
+    previousState = currentState;
+
+    #ifdef DEBUG_PRINT_DELTA
+    Serial.printf("delta = %i\r\n", delta);
+    #endif
+    #ifdef DEBUG_PRINT_COUNTER4X
+    Serial.printf("counter4x = %i\r\n", counter4x);
+    #endif
 }
