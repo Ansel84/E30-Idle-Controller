@@ -68,6 +68,7 @@ double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
 #define FFDURATION 1000
 double ffmillis = millis();
 
+
 //==============Variables================
 // Frequency Counter
 const byte        interruptPin = 22;              // Assign the interrupt pin
