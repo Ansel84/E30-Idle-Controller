@@ -81,6 +81,8 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 // Input Pins
 const int TPS_PIN = 23;                           // TPS
 const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
+const int ACBTN_PIN = 34;                         // Air Conditioning Button (HIGH when the AC button is pressed on the dash)
+const int COMPRESSOR_PIN = 35;                    // Air Conditioning compressor signal (HIGH only when compressor clutch is engaged)
 
 // PID Output Pin
 const int OUTPUT_PIN = 21;
@@ -184,6 +186,8 @@ void setup(){
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
+  pinMode(ACBTN_PIN, INPUT);
+  pinMode(COMPRESSOR_PIN, INPUT);
 
   // ==encoder mode switch pin interrupt setup==
   pinMode(MODE_PIN, INPUT_PULLUP);
@@ -205,6 +209,12 @@ void loop(){
   Serial.print(", ");
   Serial.print("KD = ");
   Serial.print(idlePID.GetKd());
+  Serial.print(", ");
+  Serial.print("ACBTN_PIN: ");
+  Serial.print(digitalRead(ACBTN_PIN));
+  Serial.print(", ");
+  Serial.print("COMPRESSOR_PIN: ");
+  Serial.print(digitalRead(COMPRESSOR_PIN));
   Serial.print(", ");
   Serial.print("TEMP_PIN: ");
   Serial.print(digitalRead(TEMP_PIN));
