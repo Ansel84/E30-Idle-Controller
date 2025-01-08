@@ -135,6 +135,37 @@ void IRAM_ATTR handleRPMInterrupt(){
   StartValue = TempVal;                           // puts latest reading as start for next calculation
 }
 
+//Input signal logic
+
+bool TPS_closed(){
+  if (digitalRead(TPS_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool TEMP_warm(){
+  if (digitalRead(TEMP_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool ACBTN_pressed(){
+  if (digitalRead(ACBTN_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool COMPRESSOR_isrunning(){
+  if (digitalRead(COMPRESSOR_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+//================ISR's==================
 void IRAM_ATTR Mode_ISR(){
   if (millis() - lastMillis > DEBOUNCE_WINDOW){
     currentMode = (currentMode + 1) % 3;
@@ -231,7 +262,7 @@ void loop(){
   Serial.print("PWMout: ");
   Serial.println(output);
 
-  if(digitalRead(TPS_PIN) == HIGH){
+  if(TPS_closed()){
 
     // Manual Feed Forward Code
     if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
@@ -242,7 +273,7 @@ void loop(){
         Serial.println(output);
         // in ~1000 ms the engine will be at the idle setpoint
         idlePID.SetMode(MANUAL);
-        if(digitalRead(TEMP_PIN) != HIGH){
+        if(!TEMP_warm()){
           // enigne temperature is cold
           output = 130;
         }
@@ -263,7 +294,7 @@ void loop(){
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
+        if(!TEMP_warm()){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
            avgOutput.push(output);
