@@ -165,6 +165,13 @@ bool COMPRESSOR_isrunning(){
   return false;
 }
 
+bool FF_Window(){
+  if (freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
+    return true;
+  }
+  return false;
+}
+
 //================ISR's==================
 void IRAM_ATTR Mode_ISR(){
   if (millis() - lastMillis > DEBOUNCE_WINDOW){
@@ -265,7 +272,7 @@ void loop(){
   if(TPS_closed()){
 
     // Manual Feed Forward Code
-    if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
+    if(FF_Window()){
       ffmillis = millis();
       while(millis() - ffmillis <= FFDURATION){
         Serial.print("Catching Idle, ");
