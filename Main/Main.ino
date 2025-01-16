@@ -144,11 +144,11 @@ bool TPS_closed(){
   return false;
 }
 
-bool TEMP_warm(){
+bool TEMP_cold(){
   if (digitalRead(TEMP_PIN) == LOW){
-    return true;
+    return false;
   }
-  return false;
+  return true;
 }
 
 bool ACBTN_pressed(){
@@ -273,7 +273,7 @@ void loop(){
         Serial.println(output);
         // in ~1000 ms the engine will be at the idle setpoint
         idlePID.SetMode(MANUAL);
-        if(!TEMP_warm()){
+        if(TEMP_cold()){
           // enigne temperature is cold
           output = 130;
         }
@@ -294,7 +294,7 @@ void loop(){
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(!TEMP_warm()){ // if engine temperature is cold, set cold idle value
+        if(TEMP_cold()){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
            avgOutput.push(output);
