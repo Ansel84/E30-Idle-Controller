@@ -80,9 +80,9 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 
 // Input Pins
 const int TPS_PIN = 23;                           // TPS
-const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
-const int ACBTN_PIN = 34;                         // Air Conditioning Button (HIGH when the AC button is pressed on the dash)
-const int COMPRESSOR_PIN = 35;                    // Air Conditioning compressor signal (HIGH only when compressor clutch is engaged)
+const int TEMP_PIN = 19;                          // Coolant Temperature (LOW when temperature > 113 degrees F)
+const int ACBTN_PIN = 34;                         // Air Conditioning Button (LOW when the AC button is pressed on the dash)
+const int COMPRESSOR_PIN = 35;                    // Air Conditioning compressor signal (LOW only when compressor clutch is engaged)
 
 // PID Output Pin
 const int OUTPUT_PIN = 21;
