@@ -127,6 +127,9 @@ int currentMode = KP;
 // mode button debounce
 double lastMillis = millis();
 
+//=========create PID instance===========
+PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
+
 //==============Functions================
 // Interrupt
 void IRAM_ATTR handleRPMInterrupt(){
@@ -179,9 +182,6 @@ void IRAM_ATTR Mode_ISR(){
   }
   lastMillis = millis();
 }
-
-//=========create PID instance===========
-PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
 
 void setup(){
   Serial.begin(115200);
@@ -282,11 +282,11 @@ void loop(){
         idlePID.SetMode(MANUAL);
         if(TEMP_cold()){
           // enigne temperature is cold
-          output = 130;
+          output = 140; // not a working value, cold start is not stable
         }
         else{
           // enigne temperature is warm
-          output = 140;
+          output = 130;
         }
         ledcWrite(PWM1_Ch, output);
       }
@@ -294,7 +294,7 @@ void loop(){
 
     // PID Loop
     else if(freq < 85){
-      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
+      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer (I don't think this works as the documentation describes)
       // moving average applied to input
       avgInput.push(freq);
       input = avgInput.get();
