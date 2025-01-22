@@ -80,7 +80,9 @@ hw_timer_t * timer = NULL;                        // pointer to a variable of ty
 
 // Input Pins
 const int TPS_PIN = 23;                           // TPS
-const int TEMP_PIN = 19;                          // Coolant Temperature (HIGH when temperature > 113 degrees F)
+const int TEMP_PIN = 19;                          // Coolant Temperature (LOW when temperature > 113 degrees F)
+const int ACBTN_PIN = 34;                         // Air Conditioning Button (LOW when the AC button is pressed on the dash)
+const int COMPRESSOR_PIN = 35;                    // Air Conditioning compressor signal (LOW only when compressor clutch is engaged)
 
 // PID Output Pin
 const int OUTPUT_PIN = 21;
@@ -125,6 +127,9 @@ int currentMode = KP;
 // mode button debounce
 double lastMillis = millis();
 
+//=========create PID instance===========
+PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
+
 //==============Functions================
 // Interrupt
 void IRAM_ATTR handleRPMInterrupt(){
@@ -133,15 +138,50 @@ void IRAM_ATTR handleRPMInterrupt(){
   StartValue = TempVal;                           // puts latest reading as start for next calculation
 }
 
+//Input signal logic
+
+bool TPS_closed(){
+  if (digitalRead(TPS_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool TEMP_cold(){
+  if (digitalRead(TEMP_PIN) == LOW){
+    return false;
+  }
+  return true;
+}
+
+bool ACBTN_pressed(){
+  if (digitalRead(ACBTN_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool COMPRESSOR_isrunning(){
+  if (digitalRead(COMPRESSOR_PIN) == LOW){
+    return true;
+  }
+  return false;
+}
+
+bool FF_Window(){
+  if (freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
+    return true;
+  }
+  return false;
+}
+
+//================ISR's==================
 void IRAM_ATTR Mode_ISR(){
   if (millis() - lastMillis > DEBOUNCE_WINDOW){
     currentMode = (currentMode + 1) % 3;
   }
   lastMillis = millis();
 }
-
-//=========create PID instance===========
-PID idlePID(&input, &output, &setpoint, kp, ki, kd, REVERSE);
 
 void setup(){
   Serial.begin(115200);
@@ -184,6 +224,8 @@ void setup(){
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
+  pinMode(ACBTN_PIN, INPUT);
+  pinMode(COMPRESSOR_PIN, INPUT);
 
   // ==encoder mode switch pin interrupt setup==
   pinMode(MODE_PIN, INPUT_PULLUP);
@@ -206,6 +248,12 @@ void loop(){
   Serial.print("KD = ");
   Serial.print(idlePID.GetKd());
   Serial.print(", ");
+  Serial.print("ACBTN_PIN: ");
+  Serial.print(digitalRead(ACBTN_PIN));
+  Serial.print(", ");
+  Serial.print("COMPRESSOR_PIN: ");
+  Serial.print(digitalRead(COMPRESSOR_PIN));
+  Serial.print(", ");
   Serial.print("TEMP_PIN: ");
   Serial.print(digitalRead(TEMP_PIN));
   Serial.print(", ");
@@ -221,10 +269,10 @@ void loop(){
   Serial.print("PWMout: ");
   Serial.println(output);
 
-  if(digitalRead(TPS_PIN) == HIGH){
+  if(TPS_closed()){
 
     // Manual Feed Forward Code
-    if(freq < (double) idlePID.GetSetpoint() + FFTHRESH_HI && freq > (double) idlePID.GetSetpoint() + FFTHRESH_LO){
+    if(FF_Window()){
       ffmillis = millis();
       while(millis() - ffmillis <= FFDURATION){
         Serial.print("Catching Idle, ");
@@ -232,13 +280,13 @@ void loop(){
         Serial.println(output);
         // in ~1000 ms the engine will be at the idle setpoint
         idlePID.SetMode(MANUAL);
-        if(digitalRead(TEMP_PIN) != HIGH){
+        if(TEMP_cold()){
           // enigne temperature is cold
-          output = 130;
+          output = 140; // not a working value, cold start is not stable
         }
         else{
           // enigne temperature is warm
-          output = 140;
+          output = 130;
         }
         ledcWrite(PWM1_Ch, output);
       }
@@ -246,14 +294,14 @@ void loop(){
 
     // PID Loop
     else if(freq < 85){
-      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer
+      idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer (I don't think this works as the documentation describes)
       // moving average applied to input
       avgInput.push(freq);
       input = avgInput.get();
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(digitalRead(TEMP_PIN) != HIGH){ // if engine temperature is cold, set cold idle value
+        if(TEMP_cold()){ // if engine temperature is cold, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
            avgOutput.push(output);
