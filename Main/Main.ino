@@ -27,15 +27,13 @@
 #define PWM1_Res   8
 #define PWM1_Freq  1000
 
-// PID stuff
-
-// feed forward logic threshold limits
+// feed forward window size above and below setpoint
 #define FFTHRESH_HI_RPM 550
 #define FFTHRESH_LO_RPM 450
 
-#define SAMPLE_TIME 100
+#define SAMPLE_TIME 100 // sample time of the PID loop calculation in ms
 
-#define WAIT_TIME 250 //msec
+// #define WAIT_TIME 250 //msec
 
 #define channelA 13                              // rotary encoder input a
 #define channelB 12                              // rotary encoder input b
@@ -58,9 +56,11 @@
 #define WARM_SP_RPM 850 // RPM
 #define COLD_SP_RPM 1200 // RPM
 
+// convert setpoint values from RPM to frequency
 double WARM_SP = WARM_SP_RPM / 30;
 double COLD_SP = COLD_SP_RPM / 30;
 
+// convert feed forward window size values from RPM to frequency
 double FFTHRESH_HI = FFTHRESH_HI_RPM / 30;
 double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
 
@@ -68,8 +68,11 @@ double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
 #define FFDURATION 1000
 double ffmillis = millis();
 
+// interpolation function variables
+bool is_transitioning = false;
+double start_time = 0;
+#define INTERPOLATION_DURATION 5000
 
-//==============Variables================
 // Frequency Counter
 const byte        interruptPin = 22;              // Assign the interrupt pin
 volatile uint64_t StartValue = 0;                 // First interrupt value
@@ -173,6 +176,26 @@ bool FF_Window(){
     return true;
   }
   return false;
+}
+
+void interpolate(int cold, int warm, double duration){
+  if(!is_transitioning){
+    start_time = millis();
+    is_transitioning = true;
+  }
+
+  double current_time = millis();
+  double elapsed_time = current_time - start_time;
+
+  if(elapsed_time < duration){
+    double progress = elapsed_time / duration;
+    double interpolated_value = cold + (warm - cold) * progress;
+    idlePID.SetSetpoint(interpolated_value);
+  }
+  else{
+    idlePID.SetSetpoint(warm);
+    is_transitioning = false;
+  }
 }
 
 //================ISR's==================
@@ -309,7 +332,10 @@ void loop(){
 //          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set hot idle value
-          setpoint = WARM_SP;
+          if(!is_transitioning){
+            interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION); // gradually change setpoint from cold to warm over a duration of INTERPOLATION_DURATION
+          }
+          // setpoint = WARM_SP;
           // moving average applied to output
            avgOutput.push(output);
            ledcWrite(PWM1_Ch, avgOutput.get());
