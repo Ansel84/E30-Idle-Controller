@@ -324,7 +324,7 @@ void loop(){
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(TEMP_cold()){ // if engine temperature is cold, set cold idle value
+        if(TEMP_cold() && !is_transitioning){ // if engine temperature is cold and the interpolation function is not running, set cold idle value
           setpoint = COLD_SP;
           // moving average applied to output
            avgOutput.push(output);
@@ -335,7 +335,9 @@ void loop(){
           if(!is_transitioning){
             interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION); // gradually change setpoint from cold to warm over a duration of INTERPOLATION_DURATION
           }
-          // setpoint = WARM_SP;
+          else {
+            setpoint = WARM_SP;
+          }
           // moving average applied to output
            avgOutput.push(output);
            ledcWrite(PWM1_Ch, avgOutput.get());
