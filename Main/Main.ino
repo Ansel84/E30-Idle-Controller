@@ -152,6 +152,7 @@ bool TPS_closed(){
 
 bool TEMP_cold(){
   if (digitalRead(TEMP_PIN) == LOW){
+    is_transitioning = true; // enables interpolation function
     return false;
   }
   return true;
@@ -335,7 +336,7 @@ void loop(){
           if(!is_transitioning){
             interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION); // gradually change setpoint from cold to warm over a duration of INTERPOLATION_DURATION
           }
-          else {
+          else{ // double check this logic
             setpoint = WARM_SP;
           }
           // moving average applied to output
