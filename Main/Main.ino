@@ -152,7 +152,6 @@ bool TPS_closed(){
 
 bool TEMP_cold(){
   if (digitalRead(TEMP_PIN) == LOW){
-    is_transitioning = true; // enables interpolation function
     return false;
   }
   return true;
@@ -332,7 +331,7 @@ void loop(){
            ledcWrite(PWM1_Ch, avgOutput.get());
 //          ledcWrite(PWM1_Ch, output);
         }
-        else{ // if engine temperature is warm/hot, set hot idle value
+        else{ // if engine temperature is warm/hot, set warm idle value
           if(!is_transitioning){
             interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION); // gradually change setpoint from cold to warm over a duration of INTERPOLATION_DURATION
           }
