@@ -188,12 +188,13 @@ void interpolate(int cold, int warm, double duration){
   double elapsed_time = current_time - start_time;
 
   if(elapsed_time < duration){
+    Serial.print("INTERPOLATING");
     double progress = elapsed_time / duration;
     double interpolated_value = cold + (warm - cold) * progress;
-    idlePID.SetSetpoint(interpolated_value);
+    setpoint = interpolated_value;
   }
   else{
-    idlePID.SetSetpoint(warm);
+    setpoint = WARM_SP;
     is_transitioning = false;
   }
 }
@@ -259,38 +260,38 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-  Serial.print("Mode: ");
-  Serial.print(currentMode);
-  Serial.print(", ");
-  Serial.print("KP = ");
-  Serial.print(idlePID.GetKp());
-  Serial.print(", ");
-  Serial.print("KI = ");
-  Serial.print(idlePID.GetKi());
-  Serial.print(", ");
-  Serial.print("KD = ");
-  Serial.print(idlePID.GetKd());
-  Serial.print(", ");
-  Serial.print("ACBTN_PIN: ");
-  Serial.print(digitalRead(ACBTN_PIN));
-  Serial.print(", ");
-  Serial.print("COMPRESSOR_PIN: ");
-  Serial.print(digitalRead(COMPRESSOR_PIN));
-  Serial.print(", ");
-  Serial.print("TEMP_PIN: ");
-  Serial.print(digitalRead(TEMP_PIN));
-  Serial.print(", ");
-  Serial.print("inputFreq: ");
-  Serial.print(input);
-  Serial.print(", ");
-  Serial.print("setpoint: ");
-  Serial.print(setpoint);
-  Serial.print(", ");
-  Serial.print("GetsStpoint(): ");
-  Serial.print(idlePID.GetSetpoint());
-  Serial.print(", ");
-  Serial.print("PWMout: ");
-  Serial.println(output);
+//  Serial.print("Mode: ");
+//  Serial.print(currentMode);
+//  Serial.print(", ");
+//  Serial.print("KP = ");
+//  Serial.print(idlePID.GetKp());
+//  Serial.print(", ");
+//  Serial.print("KI = ");
+//  Serial.print(idlePID.GetKi());
+//  Serial.print(", ");
+//  Serial.print("KD = ");
+//  Serial.print(idlePID.GetKd());
+//  Serial.print(", ");
+//  Serial.print("ACBTN_PIN: ");
+//  Serial.print(digitalRead(ACBTN_PIN));
+//  Serial.print(", ");
+//  Serial.print("COMPRESSOR_PIN: ");
+//  Serial.print(digitalRead(COMPRESSOR_PIN));
+//  Serial.print(", ");
+//  Serial.print("TEMP_PIN: ");
+//  Serial.print(digitalRead(TEMP_PIN));
+//  Serial.print(", ");
+//  Serial.print("inputFreq: ");
+//  Serial.print(input);
+//  Serial.print(", ");
+//  Serial.print("setpoint: ");
+//  Serial.print(setpoint);
+//  Serial.print(", ");
+//  Serial.print("GetsStpoint(): ");
+//  Serial.print(idlePID.GetSetpoint());
+//  Serial.print(", ");
+//  Serial.print("PWMout: ");
+//  Serial.println(output);
 
   if(TPS_closed()){
 
@@ -368,17 +369,20 @@ void loop(){
 //        Serial.print("KD = ");
 //        Serial.print(idlePID.GetKd());
 //        Serial.print(", ");
-//        Serial.print("TEMP_PIN: ");
-//        Serial.print(digitalRead(TEMP_PIN));
-//        Serial.print(", ");
-//        Serial.print("inputFreq: ");
-//        Serial.print(input);
-//        Serial.print(", ");
-//        Serial.print("setpoint: ");
-//        Serial.print(setpoint);
-//        Serial.print(", ");
-//        Serial.print("PWMout: ");
-//        Serial.println(output);
+        Serial.print("TEMP_PIN: ");
+        Serial.print(digitalRead(TEMP_PIN));
+        Serial.print(", ");
+        Serial.print("is_transitioning: ");
+        Serial.print(is_transitioning);
+        Serial.print(", ");
+        Serial.print("Setpoint: ");
+        Serial.print(idlePID.GetSetpoint());
+        Serial.print(", ");
+        Serial.print("inputFreq: ");
+        Serial.print(input);
+        Serial.print(", ");
+        Serial.print("PWMout: ");
+        Serial.println(output);
       }
     }
   }
