@@ -189,6 +189,12 @@ void interpolate(int cold, int warm, double duration){
 
   if(elapsed_time < duration){
     Serial.print("INTERPOLATING");
+    Serial.print(", ");
+    Serial.print("elapsed time: ");
+    Serial.print(elapsed_time);
+    Serial.print(", ");
+    Serial.print("duration: ");
+    Serial.println(duration);
     double progress = elapsed_time / duration;
     double interpolated_value = cold + (warm - cold) * progress;
     setpoint = interpolated_value;
