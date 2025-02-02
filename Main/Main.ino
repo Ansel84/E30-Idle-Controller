@@ -323,7 +323,7 @@ void loop(){
     }
 
     // PID Loop
-    else if(freq < 85){
+    else if(freq < 85 && freq > 5){
       idlePID.SetMode(AUTOMATIC); // set mode to auto for bumpless transfer (I don't think this works as the documentation describes)
       // moving average applied to input
       avgInput.push(freq);
