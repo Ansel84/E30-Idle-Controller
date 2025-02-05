@@ -69,7 +69,8 @@ double FFTHRESH_LO = FFTHRESH_LO_RPM / 30;
 double ffmillis = millis();
 
 // interpolation function variables
-bool is_transitioning = false;
+bool is_interpolating = false;
+bool temp_warm_triggered = false;
 double start_time = 0;
 #define INTERPOLATION_DURATION 5000
 
@@ -144,31 +145,19 @@ void IRAM_ATTR handleRPMInterrupt(){
 //Input signal logic
 
 bool TPS_closed(){
-  if (digitalRead(TPS_PIN) == LOW){
-    return true;
-  }
-  return false;
+  return digitaigitalRead(TPS_PIN) == LOW;
 }
 
 bool TEMP_cold(){
-  if (digitalRead(TEMP_PIN) == LOW){
-    return false;
-  }
-  return true;
+  return digitalRead(TEMP_PIN) != LOW;
 }
 
 bool ACBTN_pressed(){
-  if (digitalRead(ACBTN_PIN) == LOW){
-    return true;
-  }
-  return false;
+  return digitalRead(ACBTN_PIN) == LOW;
 }
 
 bool COMPRESSOR_isrunning(){
-  if (digitalRead(COMPRESSOR_PIN) == LOW){
-    return true;
-  }
-  return false;
+  return digitalRead(COMPRESSOR_PIN) == LOW;
 }
 
 bool FF_Window(){
@@ -178,10 +167,10 @@ bool FF_Window(){
   return false;
 }
 
-void interpolate(int cold, int warm, double duration){
-  if(!is_transitioning){
+double interpolate(int cold, int warm, double duration){
+  if(!is_interpolating){
     start_time = millis();
-    is_transitioning = true;
+    is_interpolating = true;
   }
 
   double current_time = millis();
@@ -196,12 +185,10 @@ void interpolate(int cold, int warm, double duration){
     Serial.print("duration: ");
     Serial.println(duration);
     double progress = elapsed_time / duration;
-    double interpolated_value = cold + (warm - cold) * progress;
-    setpoint = interpolated_value;
+    return cold + (warm - cold) * progress;
   }
   else{
-    setpoint = WARM_SP;
-    is_transitioning = false;
+    return warm;
   }
 }
 
@@ -331,7 +318,8 @@ void loop(){
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(TEMP_cold() && !is_transitioning){ // if engine temperature is cold and the interpolation function is not running, set cold idle value
+        if(!temp_warm_triggered){
+          temp_warm_triggered = !TEMP_cold();
           setpoint = COLD_SP;
           // moving average applied to output
            avgOutput.push(output);
@@ -339,12 +327,8 @@ void loop(){
 //          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set warm idle value
-          if(!is_transitioning){
-            interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION); // gradually change setpoint from cold to warm over a duration of INTERPOLATION_DURATION
-          }
-          else{ // double check this logic
-            setpoint = WARM_SP;
-          }
+          setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
+
           // moving average applied to output
            avgOutput.push(output);
            ledcWrite(PWM1_Ch, avgOutput.get());
@@ -378,8 +362,8 @@ void loop(){
         Serial.print("TEMP_PIN: ");
         Serial.print(digitalRead(TEMP_PIN));
         Serial.print(", ");
-        Serial.print("is_transitioning: ");
-        Serial.print(is_transitioning);
+        Serial.print("temp_warm_triggered: ");
+        Serial.print(temp_warm_triggered);
         Serial.print(", ");
         Serial.print("Setpoint: ");
         Serial.print(idlePID.GetSetpoint());
