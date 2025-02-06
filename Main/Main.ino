@@ -145,7 +145,7 @@ void IRAM_ATTR handleRPMInterrupt(){
 //Input signal logic
 
 bool TPS_closed(){
-  return digitaigitalRead(TPS_PIN) == LOW;
+  return digitalRead(TPS_PIN) == LOW;
 }
 
 bool TEMP_cold(){
@@ -177,13 +177,6 @@ double interpolate(int cold, int warm, double duration){
   double elapsed_time = current_time - start_time;
 
   if(elapsed_time < duration){
-    Serial.print("INTERPOLATING");
-    Serial.print(", ");
-    Serial.print("elapsed time: ");
-    Serial.print(elapsed_time);
-    Serial.print(", ");
-    Serial.print("duration: ");
-    Serial.println(duration);
     double progress = elapsed_time / duration;
     return cold + (warm - cold) * progress;
   }
