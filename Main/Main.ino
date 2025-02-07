@@ -285,9 +285,6 @@ void loop(){
     if(FF_Window()){
       ffmillis = millis();
       while(millis() - ffmillis <= FFDURATION){
-        Serial.print("Catching Idle, ");
-        Serial.print("output: ");
-        Serial.println(output);
         // in ~1000 ms the engine will be at the idle setpoint
         idlePID.SetMode(MANUAL);
         if(TEMP_cold()){
@@ -314,31 +311,17 @@ void loop(){
         if(!temp_warm_triggered){
           temp_warm_triggered = !TEMP_cold();
           setpoint = COLD_SP;
-          // moving average applied to output
-           avgOutput.push(output);
-           ledcWrite(PWM1_Ch, avgOutput.get());
-//          ledcWrite(PWM1_Ch, output);
         }
         else{ // if engine temperature is warm/hot, set warm idle value
           setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
-
-          // moving average applied to output
-           avgOutput.push(output);
-           ledcWrite(PWM1_Ch, avgOutput.get());
-//          ledcWrite(PWM1_Ch, output);
         }
+        // movinng average applied to output
+        avgOutput.push(output);
+        ledcwrite(PWM1_Ch, avgOutput.get());
 
-        // if error is less than set error, change k terms to flatten response
-//        if(abs(input - setpoint) / setpoint <= 0.3){
-//          idlePID.SetTunings(kp, ki, kd);
-//          avg.push(output);
-//          ledcWrite(PWM1_Ch, avg.get());
-//        }
-//        else{
-//          idlePID.SetTunings(kp = 1.375, ki = 1, kd);
-//          avg.push(output);
-//          ledcWrite(PWM1_Ch, avg.get());
-//        }
+        // remove moving average from output
+        // ledcWrite(PWM1_Ch, output);
+
         // Uncomment to tune
 //        Serial.print("Mode: ");
 //        Serial.print(currentMode);
