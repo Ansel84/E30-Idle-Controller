@@ -70,9 +70,13 @@ double ffmillis = millis();
 
 // interpolation function variables
 bool is_interpolating = false;
-bool temp_warm_triggered = false;
+bool temp_warm_triggered;
 double start_time = 0;
 #define INTERPOLATION_DURATION 5000
+
+// Temperature Change
+double lastTempChangeTime = 0;
+#define TEMP_DEBOUNCE 5000
 
 // Frequency Counter
 const byte        interruptPin = 22;              // Assign the interrupt pin
@@ -181,6 +185,7 @@ double interpolate(int cold, int warm, double duration){
     return cold + (warm - cold) * progress;
   }
   else{
+    is_interpolating = false;
     return warm;
   }
 }
@@ -236,6 +241,8 @@ void setup(){
   pinMode(TEMP_PIN, INPUT);
   pinMode(ACBTN_PIN, INPUT);
   pinMode(COMPRESSOR_PIN, INPUT);
+
+  temp_warm_triggered = !TEMP_cold(); // ensures that the temperature is correct at startup
 
   // ==encoder mode switch pin interrupt setup==
   pinMode(MODE_PIN, INPUT_PULLUP);
@@ -308,13 +315,28 @@ void loop(){
       
       if(idlePID.Compute()){ // prevent nan or inf values from being sent to the valve
 //        idlePID.SetTunings(KP_increment, KI_increment, KD_increment); // uncomment to use rotary encoder to change PID values
-        if(!temp_warm_triggered){
-          temp_warm_triggered = !TEMP_cold();
-          setpoint = COLD_SP;
+        // if(!temp_warm_triggered){
+        //   temp_warm_triggered = !TEMP_cold();
+        //   setpoint = COLD_SP;
+        // }
+        // else{ // if engine temperature is warm/hot, set warm idle value
+        //   setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
+        // }
+
+        if(millis() - lastTempChangeTime > TEMP_DEBOUNCE){
+          if(temp_warm_triggered == TEMP_cold()){
+            temp_warm_triggered = !TEMP_cold();
+            lastTempChangeTime = millis();
+          }
         }
-        else{ // if engine temperature is warm/hot, set warm idle value
+        
+        if(temp_warm_triggered){
           setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
         }
+        else{
+          setpoint = COLD_SP;
+        }
+        
         // movinng average applied to output
         avgOutput.push(output);
         ledcwrite(PWM1_Ch, avgOutput.get());
