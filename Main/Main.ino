@@ -53,7 +53,7 @@
 #define DEBOUNCE_WINDOW 250 // msec
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP_RPM 850 // RPM
+#define WARM_SP_RPM 950 // RPM
 #define COLD_SP_RPM 1200 // RPM
 
 // convert setpoint values from RPM to frequency
@@ -70,9 +70,10 @@ double ffmillis = millis();
 
 // interpolation function variables
 bool is_interpolating = false;
-bool temp_warm_triggered;
+bool temp_warm_triggered = false;
 double start_time = 0;
-#define INTERPOLATION_DURATION 5000
+#define INTERPOLATION_DURATION_SEC 20
+double INTERPOLATION_DURATION = INTERPOLATION_DURATION_SEC * 1000;
 
 // Temperature Change
 double lastTempChangeTime = 0;
@@ -102,8 +103,8 @@ MovingAveragePlus<double> avgOutput(5);
 // PID parameters definitions
 double input;         // freq is input
 double output = 120;  // output is PWM duty cycle
-double kp = 1.9375;
-double ki = 0.5;
+double kp = 0;
+double ki = 0;
 double kd = 0;
 double setpoint = WARM_SP;
 
@@ -185,7 +186,6 @@ double interpolate(int cold, int warm, double duration){
     return cold + (warm - cold) * progress;
   }
   else{
-    is_interpolating = false;
     return warm;
   }
 }
@@ -226,23 +226,21 @@ void setup(){
   idlePID.SetSampleTime(SAMPLE_TIME);
 
   // working PID numbers
-  kp = 1.90;
-  ki = 0.60;
+  kp = 1.9375;
+  ki = 0.50;
   kd = 0;
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
 
   // Set PID values
-  //idlePID.SetTunings(kp, ki, kd);
+  idlePID.SetTunings(kp, ki, kd);
 
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
   pinMode(TEMP_PIN, INPUT);
   pinMode(ACBTN_PIN, INPUT);
   pinMode(COMPRESSOR_PIN, INPUT);
-
-  temp_warm_triggered = !TEMP_cold(); // ensures that the temperature is correct at startup
 
   // ==encoder mode switch pin interrupt setup==
   pinMode(MODE_PIN, INPUT_PULLUP);
@@ -327,6 +325,10 @@ void loop(){
           if(temp_warm_triggered == TEMP_cold()){
             temp_warm_triggered = !TEMP_cold();
             lastTempChangeTime = millis();
+
+            if(TEMP_cold()){
+              is_interpolating = false;
+            }
           }
         }
         
@@ -339,7 +341,7 @@ void loop(){
         
         // movinng average applied to output
         avgOutput.push(output);
-        ledcwrite(PWM1_Ch, avgOutput.get());
+        ledcWrite(PWM1_Ch, avgOutput.get());
 
         // remove moving average from output
         // ledcWrite(PWM1_Ch, output);
