@@ -43,10 +43,14 @@
 #define KI 1
 #define KD 2
 
+// Uncomment below to enable debug prints
+// #define BASE_LOOP_DEBUG_PRINTS
+// #define INSIDE_PID_DEBUG_PRINTS
+
 // PID increment values
-//#define KP_increment 0.01
-//#define KI_increment 0.01
-//#define KD_increment 0.01
+// #define KP_increment 0.01
+// #define KI_increment 0.01
+// #define KD_increment 0.01
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
@@ -125,9 +129,9 @@ volatile uint16_t KDcounter;
 //uint16_t DRAM_ATTR KDcounter = 0;
 
 // PID coefficients that can be changed by the rotary encoder
- double KP_increment;
- double KI_increment;
- double KD_increment;
+double KP_increment;
+double KI_increment;
+double KD_increment;
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -251,38 +255,40 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
-//  Serial.print("Mode: ");
-//  Serial.print(currentMode);
-//  Serial.print(", ");
-//  Serial.print("KP = ");
-//  Serial.print(idlePID.GetKp());
-//  Serial.print(", ");
-//  Serial.print("KI = ");
-//  Serial.print(idlePID.GetKi());
-//  Serial.print(", ");
-//  Serial.print("KD = ");
-//  Serial.print(idlePID.GetKd());
-//  Serial.print(", ");
-//  Serial.print("ACBTN_PIN: ");
-//  Serial.print(digitalRead(ACBTN_PIN));
-//  Serial.print(", ");
-//  Serial.print("COMPRESSOR_PIN: ");
-//  Serial.print(digitalRead(COMPRESSOR_PIN));
-//  Serial.print(", ");
-//  Serial.print("TEMP_PIN: ");
-//  Serial.print(digitalRead(TEMP_PIN));
-//  Serial.print(", ");
-//  Serial.print("inputFreq: ");
-//  Serial.print(input);
-//  Serial.print(", ");
-//  Serial.print("setpoint: ");
-//  Serial.print(setpoint);
-//  Serial.print(", ");
-//  Serial.print("GetsStpoint(): ");
-//  Serial.print(idlePID.GetSetpoint());
-//  Serial.print(", ");
-//  Serial.print("PWMout: ");
-//  Serial.println(output);
+  #ifdef BASE_LOOP_DEBUG_PRINTS
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.print(idlePID.GetKp());
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(idlePID.GetKi());
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.print(idlePID.GetKd());
+  Serial.print(", ");
+  Serial.print("ACBTN_PIN: ");
+  Serial.print(digitalRead(ACBTN_PIN));
+  Serial.print(", ");
+  Serial.print("COMPRESSOR_PIN: ");
+  Serial.print(digitalRead(COMPRESSOR_PIN));
+  Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
+  Serial.print("inputFreq: ");
+  Serial.print(input);
+  Serial.print(", ");
+  Serial.print("setpoint: ");
+  Serial.print(setpoint);
+  Serial.print(", ");
+  Serial.print("GetsStpoint(): ");
+  Serial.print(idlePID.GetSetpoint());
+  Serial.print(", ");
+  Serial.print("PWMout: ");
+  Serial.println(output);
+  #endif
 
   if(TPS_closed()){
 
@@ -337,6 +343,7 @@ void loop(){
         }
         else{
           setpoint = COLD_SP;
+          idlePID.SetTunings(KP_increment, KI_increment, KD_increment);
         }
         
         // movinng average applied to output
@@ -347,18 +354,19 @@ void loop(){
         // ledcWrite(PWM1_Ch, output);
 
         // Uncomment to tune
-//        Serial.print("Mode: ");
-//        Serial.print(currentMode);
-//        Serial.print(", ");
-//        Serial.print("KP = ");
-//        Serial.print(idlePID.GetKp());
-//        Serial.print(", ");
-//        Serial.print("KI = ");
-//        Serial.print(idlePID.GetKi());
-//        Serial.print(", ");
-//        Serial.print("KD = ");
-//        Serial.print(idlePID.GetKd());
-//        Serial.print(", ");
+        #ifdef INSIDE_PID_DEBUG_PRINTS
+        Serial.print("Mode: ");
+        Serial.print(currentMode);
+        Serial.print(", ");
+        Serial.print("KP = ");
+        Serial.print(idlePID.GetKp());
+        Serial.print(", ");
+        Serial.print("KI = ");
+        Serial.print(idlePID.GetKi());
+        Serial.print(", ");
+        Serial.print("KD = ");
+        Serial.print(idlePID.GetKd());
+        Serial.print(", ");
         Serial.print("TEMP_PIN: ");
         Serial.print(digitalRead(TEMP_PIN));
         Serial.print(", ");
@@ -373,6 +381,7 @@ void loop(){
         Serial.print(", ");
         Serial.print("PWMout: ");
         Serial.println(output);
+        #endif
       }
     }
   }
@@ -380,15 +389,6 @@ void loop(){
     idlePID.SetMode(MANUAL); // set mode to manual so PID stops
     output = 140;
     ledcWrite(PWM1_Ch, output); // set valve position to static value when the throttle is pressed
-
-//    Serial.print("inputFreq: ");
-//    Serial.print(freq);
-//    Serial.print(", ");
-//    Serial.print("setpoint: ");
-//    Serial.print(setpoint);
-//    Serial.print(", ");
-//    Serial.print("PWMout: ");
-//    Serial.println(output);
   }
 }
 
