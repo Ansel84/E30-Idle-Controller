@@ -44,8 +44,8 @@
 #define KD 2
 
 // Uncomment below to enable debug prints
-// #define BASE_LOOP_DEBUG_PRINTS
-#define INSIDE_PID_DEBUG_PRINTS
+#define BASE_LOOP_DEBUG_PRINTS
+// #define INSIDE_PID_DEBUG_PRINTS
 
 // PID increment values
 // #define KP_increment 0.01
@@ -54,14 +54,14 @@
 
 // Uncomment below to enable live editing of PID parameters
 // #define PID_WARM_LIVE_EDIT
-#define PID_COLD_LIVE_EDIT
+// #define PID_COLD_LIVE_EDIT
 
 #define MODE_PIN 14                              // pin used for button to cycle through encoder modes
 
 #define DEBOUNCE_WINDOW 250 // msec
 
 // idle speed setpoints for hot and cold start scenarios
-#define WARM_SP_RPM 950 // RPM
+#define WARM_SP_RPM 900 // RPM
 #define COLD_SP_RPM 1200 // RPM
 
 // convert setpoint values from RPM to frequency
@@ -139,11 +139,9 @@ volatile uint16_t KDcounter;
 //uint16_t DRAM_ATTR KDcounter = 0;
 
 // PID coefficients that can be changed by the rotary encoder
-#if defined(PID_COLD_LIVE_EDIT) || defined(PID_WARM_LIVE_EDIT)
 double KP_increment;
 double KI_increment;
 double KD_increment;
-#endif
 
 // keep track of current encoder mode
 // initialized to KP mode for adjusting the P term first
@@ -246,7 +244,7 @@ void setup(){
   ki_warm = 0.50;
   kd_warm = 0;
 
-  kp_cold = 1.9375;
+  kp_cold = 0.94;
   ki_cold = 0.50;
   kd_cold = 0;
 
@@ -254,7 +252,7 @@ void setup(){
   idlePID.SetMode(AUTOMATIC);
 
   // Set PID values
-  idlePID.SetTunings(kp_warm, ki_warm, kd_warm);
+  idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
 
   // Setup for input pins
   pinMode(TPS_PIN, INPUT);
@@ -284,15 +282,15 @@ void loop(){
   Serial.print("KD = ");
   Serial.print(idlePID.GetKd());
   Serial.print(", ");
-  Serial.print("ACBTN_PIN: ");
-  Serial.print(digitalRead(ACBTN_PIN));
-  Serial.print(", ");
-  Serial.print("COMPRESSOR_PIN: ");
-  Serial.print(digitalRead(COMPRESSOR_PIN));
-  Serial.print(", ");
-  Serial.print("TEMP_PIN: ");
-  Serial.print(digitalRead(TEMP_PIN));
-  Serial.print(", ");
+  // Serial.print("ACBTN_PIN: ");
+  // Serial.print(digitalRead(ACBTN_PIN));
+  // Serial.print(", ");
+  // Serial.print("COMPRESSOR_PIN: ");
+  // Serial.print(digitalRead(COMPRESSOR_PIN));
+  // Serial.print(", ");
+  // Serial.print("TEMP_PIN: ");
+  // Serial.print(digitalRead(TEMP_PIN));
+  // Serial.print(", ");
   Serial.print("inputFreq: ");
   Serial.print(input);
   Serial.print(", ");
@@ -306,6 +304,11 @@ void loop(){
   Serial.println(output);
   #endif
 
+  #ifdef PID_COLD_LIVE_EDIT
+  idlePID.SetTunings(KP_increment, KI_increment, KD_increment);
+  #endif
+
+
   if(TPS_closed()){
 
     // Manual Feed Forward Code
@@ -316,7 +319,7 @@ void loop(){
         idlePID.SetMode(MANUAL);
         if(TEMP_cold()){
           // enigne temperature is cold
-          output = 140; // not a working value, cold start is not stable
+          output = 110; // not a working value, cold start is not stable
         }
         else{
           // enigne temperature is warm
@@ -355,10 +358,11 @@ void loop(){
             if(TEMP_cold()){
               is_interpolating = false;
 
-              //idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
+              setpoint = COLD_SP;
+              idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
             }
             else{
-              //idlePID.SetTunings(kp_warm, ki_warm, kd_warm);
+              idlePID.SetTunings(kp_warm, ki_warm, kd_warm);
             }
           }
         }
@@ -367,11 +371,7 @@ void loop(){
           setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
         }
         else{
-          setpoint = COLD_SP;
-
-          #ifdef PID_COLD_LIVE_EDIT
-          idlePID.SetTunings(KP_increment, KI_increment, KD_increment);
-          #endif
+          // setpoint = COLD_SP;
         }
         
         // movinng average applied to output
