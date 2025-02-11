@@ -182,6 +182,34 @@ void loop(){
 // calculate frequency
   freq = 40000000.00 / PeriodCount;
 
+  Serial.print("Mode: ");
+  Serial.print(currentMode);
+  Serial.print(", ");
+  Serial.print("KP = ");
+  Serial.print(KP_increment);
+//  Serial.print(idlePID.GetKp());
+  Serial.print(", ");
+  Serial.print("KI = ");
+  Serial.print(KI_increment);
+//  Serial.print(idlePID.GetKi());
+  Serial.print(", ");
+  Serial.print("KD = ");
+  Serial.print(KD_increment);
+//  Serial.print(idlePID.GetKd());
+  Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
+  Serial.print("inputFreq: ");
+  Serial.print(input);
+  Serial.print(", ");
+  Serial.print("setpoint: ");
+  Serial.print(setpoint);
+  Serial.print(", ");
+  Serial.print("PWMout: ");
+  Serial.println(output);
+
+
   if(digitalRead(TPS_PIN) == HIGH){
     // PID Loop
     if(freq < 85){
@@ -219,32 +247,32 @@ void loop(){
 //          ledcWrite(PWM1_Ch, avg.get());
 //        }
         // Uncomment to view values
-        Serial.print("Mode: ");
-        Serial.print(currentMode);
-        Serial.print(", ");
-        Serial.print("KP = ");
-//        Serial.print(KP_increment);
-        Serial.print(idlePID.GetKp());
-        Serial.print(", ");
-        Serial.print("KI = ");
-//        Serial.print(KI_increment);
-        Serial.print(idlePID.GetKi());
-        Serial.print(", ");
-        Serial.print("KD = ");
-//        Serial.print(KD_increment);
-        Serial.print(idlePID.GetKd());
-        Serial.print(", ");
-        Serial.print("TEMP_PIN: ");
-        Serial.print(digitalRead(TEMP_PIN));
-        Serial.print(", ");
-        Serial.print("inputFreq: ");
-        Serial.print(input);
-        Serial.print(", ");
-        Serial.print("setpoint: ");
-        Serial.print(setpoint);
-        Serial.print(", ");
-        Serial.print("PWMout: ");
-        Serial.println(output);
+//        Serial.print("Mode: ");
+//        Serial.print(currentMode);
+//        Serial.print(", ");
+//        Serial.print("KP = ");
+////        Serial.print(KP_increment);
+//        Serial.print(idlePID.GetKp());
+//        Serial.print(", ");
+//        Serial.print("KI = ");
+////        Serial.print(KI_increment);
+//        Serial.print(idlePID.GetKi());
+//        Serial.print(", ");
+//        Serial.print("KD = ");
+////        Serial.print(KD_increment);
+//        Serial.print(idlePID.GetKd());
+//        Serial.print(", ");
+//        Serial.print("TEMP_PIN: ");
+//        Serial.print(digitalRead(TEMP_PIN));
+//        Serial.print(", ");
+//        Serial.print("inputFreq: ");
+//        Serial.print(input);
+//        Serial.print(", ");
+//        Serial.print("setpoint: ");
+//        Serial.print(setpoint);
+//        Serial.print(", ");
+//        Serial.print("PWMout: ");
+//        Serial.println(output);
       }
     }
   }
