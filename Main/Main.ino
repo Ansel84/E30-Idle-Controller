@@ -342,14 +342,6 @@ void loop(){
         idlePID.SetTunings(KP_increment, KI_increment, KD_increment);
         #endif
 
-        // if(!temp_warm_triggered){
-        //   temp_warm_triggered = !TEMP_cold();
-        //   setpoint = COLD_SP;
-        // }
-        // else{ // if engine temperature is warm/hot, set warm idle value
-        //   setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
-        // }
-
         if(millis() - lastTempChangeTime > TEMP_DEBOUNCE){
           if(temp_warm_triggered == TEMP_cold()){
             temp_warm_triggered = !TEMP_cold();
