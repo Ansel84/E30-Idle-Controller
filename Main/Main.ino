@@ -370,10 +370,7 @@ void loop(){
         if(temp_warm_triggered){
           setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
         }
-        else{
-          // setpoint = COLD_SP;
-        }
-        
+                
         // movinng average applied to output
         avgOutput.push(output);
         ledcWrite(PWM1_Ch, avgOutput.get());
