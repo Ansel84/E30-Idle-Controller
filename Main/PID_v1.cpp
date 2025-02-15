@@ -87,7 +87,7 @@ bool PID::Compute(){
       /*Remember some variables for next time*/
       lastInput = input;
       lastTime = now;
-	    return true;
+	   return true;
    }
    else return false;
 }
@@ -168,8 +168,8 @@ void PID::SetOutputLimits(double Min, double Max){
 void PID::SetMode(int Mode){
    bool newAuto = (Mode == AUTOMATIC);
    if(newAuto && !inAuto){
-   /*we just went from manual to auto*/
-   PID::Initialize();
+      /*we just went from manual to auto*/
+      PID::Initialize();
    }
    inAuto = newAuto;
 }
@@ -193,9 +193,9 @@ void PID::Initialize(){
  ******************************************************************************/
 void PID::SetControllerDirection(int Direction){
    if(inAuto && Direction !=controllerDirection){
-	   kp = (0 - kp);
-     ki = (0 - ki);
-     kd = (0 - kd);
+      kp = (0 - kp);
+      ki = (0 - ki);
+      kd = (0 - kd);
    }
    controllerDirection = Direction;
 }
