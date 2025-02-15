@@ -59,18 +59,18 @@ bool PID::Compute(){
    if(!inAuto) return false;
    unsigned long now = millis();
    unsigned long timeChange = (now - lastTime);
-   if(timeChange>=SampleTime){
+   if(timeChange >= SampleTime){
       /*Compute all the working error variables*/
       double input = *myInput;
       double error = *mySetpoint - input;
       double dInput = (input - lastInput);
-      outputSum+= (ki * error);
+      outputSum += (ki * error);
 
       /*Add Proportional on Measurement, if P_ON_M is specified*/
-      if(!pOnE) outputSum-= kp * dInput;
+      if(!pOnE) outputSum -= kp * dInput;
 
-      if(outputSum > outMax) outputSum= outMax;
-      else if(outputSum < outMin) outputSum= outMin;
+      if(outputSum > outMax) outputSum = outMax;
+      else if(outputSum < outMin) outputSum = outMin;
 
       /*Add Proportional on Error, if P_ON_E is specified*/
 	   double output;
@@ -98,7 +98,7 @@ bool PID::Compute(){
  * be adjusted on the fly during normal operation
  ******************************************************************************/
 void PID::SetTunings(double Kp, double Ki, double Kd, int POn){
-   if (Kp<0 || Ki<0 || Kd<0) return;
+   if (Kp < 0 || Ki < 0 || Kd < 0) return;
 
    pOn = POn;
    pOnE = POn == P_ON_E;
@@ -122,7 +122,7 @@ void PID::SetTunings(double Kp, double Ki, double Kd, int POn){
  * Set Tunings using the last-rembered POn setting
  ******************************************************************************/
 void PID::SetTunings(double Kp, double Ki, double Kd){
-    SetTunings(Kp, Ki, Kd, pOn);
+   SetTunings(Kp, Ki, Kd, pOn);
 }
 
 /* SetSampleTime(...) *********************************************************
@@ -192,7 +192,7 @@ void PID::Initialize(){
  * be decreasing.  This is called from the constructor.
  ******************************************************************************/
 void PID::SetControllerDirection(int Direction){
-   if(inAuto && Direction !=controllerDirection){
+   if(inAuto && Direction != controllerDirection){
       kp = (0 - kp);
       ki = (0 - ki);
       kd = (0 - kd);
