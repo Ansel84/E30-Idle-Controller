@@ -46,6 +46,7 @@
 // Uncomment below to enable debug prints
 #define BASE_LOOP_DEBUG_PRINTS
 // #define INSIDE_PID_DEBUG_PRINTS
+#define FF_DEBUG_PRINTS
 
 // PID increment values
 // #define KP_increment 0.01
@@ -288,9 +289,9 @@ void loop(){
   // Serial.print("COMPRESSOR_PIN: ");
   // Serial.print(digitalRead(COMPRESSOR_PIN));
   // Serial.print(", ");
-  // Serial.print("TEMP_PIN: ");
-  // Serial.print(digitalRead(TEMP_PIN));
-  // Serial.print(", ");
+  Serial.print("TEMP_PIN: ");
+  Serial.print(digitalRead(TEMP_PIN));
+  Serial.print(", ");
   Serial.print("inputFreq: ");
   Serial.print(input);
   Serial.print(", ");
@@ -319,12 +320,26 @@ void loop(){
         idlePID.SetMode(MANUAL);
         if(TEMP_cold()){
           // enigne temperature is cold
-          output = 110; // not a working value, cold start is not stable
+          output = 100; // not a working value, cold start is not stable
         }
         else{
           // enigne temperature is warm
           output = 130;
         }
+        
+        #ifdef FF_DEBUG_PRINTS
+        Serial.print("Catching Idle");
+        Serial.print(", ");
+        Serial.print("Setpoint: ");
+        Serial.print(idlePID.GetSetpoint());
+        Serial.print(", ");
+        Serial.print("inputFreq: ");
+        Serial.print(input);
+        Serial.print(", ");
+        Serial.print("PWMout: ");
+        Serial.println(output);
+        #endif
+
         ledcWrite(PWM1_Ch, output);
       }
     }
@@ -350,7 +365,6 @@ void loop(){
             if(TEMP_cold()){
               is_interpolating = false;
 
-              setpoint = COLD_SP;
               idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
             }
             else{
@@ -361,6 +375,9 @@ void loop(){
         
         if(temp_warm_triggered){
           setpoint = interpolate(COLD_SP, WARM_SP, INTERPOLATION_DURATION);
+        }
+        else{
+          setpoint = COLD_SP;
         }
                 
         // movinng average applied to output
