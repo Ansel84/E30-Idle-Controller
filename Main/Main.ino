@@ -46,7 +46,7 @@
 // Uncomment below to enable debug prints
 #define BASE_LOOP_DEBUG_PRINTS
 // #define INSIDE_PID_DEBUG_PRINTS
-#define FF_DEBUG_PRINTS
+// #define FF_DEBUG_PRINTS
 
 // PID increment values
 // #define KP_increment 0.01
@@ -241,11 +241,11 @@ void setup(){
   idlePID.SetSampleTime(SAMPLE_TIME);
 
   // working PID numbers
-  kp_warm = 1.9375;
+  kp_warm = 1.94;
   ki_warm = 0.50;
   kd_warm = 0;
 
-  kp_cold = 0.94;
+  kp_cold = 0.10;
   ki_cold = 0.50;
   kd_cold = 0;
 
@@ -306,7 +306,7 @@ void loop(){
   #endif
 
   #ifdef PID_COLD_LIVE_EDIT
-  idlePID.SetTunings(KP_increment, KI_increment, KD_increment);
+  idlePID.SetTunings(KP_increment, KI_increment, KD_increment, P_ON_M);
   #endif
 
 
@@ -365,7 +365,7 @@ void loop(){
             if(TEMP_cold()){
               is_interpolating = false;
 
-              idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
+              idlePID.SetTunings(kp_cold, ki_cold, kd_cold, P_ON_M);
             }
             else{
               idlePID.SetTunings(kp_warm, ki_warm, kd_warm);
