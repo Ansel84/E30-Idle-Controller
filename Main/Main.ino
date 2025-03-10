@@ -44,10 +44,10 @@
 #define KD 2
 
 // Uncomment below to enable debug/logging prints
-#define LOG_FILE_HEADER
-#define BASE_LOOP_DEBUG_PRINTS
+#define CSV_PRINTS
+// #define BASE_LOOP_DEBUG_PRINTS
 // #define INSIDE_PID_DEBUG_PRINTS
-#define FF_DEBUG_PRINTS
+// #define FF_DEBUG_PRINTS
 
 // PID increment values
 // #define KP_increment 0.01
@@ -251,21 +251,10 @@ void setup(){
   kd_cold = 0;
 
   // Log File Information Header
-  #ifdef LOG_FILE_HEADER
-  Serial.println("LOG HEADER:");
-  Serial.print("kp_cold, ki_cold, kd_cold: ");
-  Serial.print(kp_cold);
-  Serial.print(", ");
-  Serial.print(ki_cold);
-  Serial.print(", ");
-  Serial.print(kd_cold);
-  Serial.print(", ");
-  Serial.print("kp_warm, ki_warm, kd_warm: ");
-  Serial.print(kp_warm);
-  Serial.print(", ");
-  Serial.print(ki_warm);
-  Serial.print(", ");
-  Serial.println(kd_warm);
+  #ifdef CSV_PRINTS
+  Serial.println("CSV HEADER:");
+  Serial.println();
+  Serial.println("FF,KP,KI,KD,TEMP_PIN,Input Frequency,Setpoint,PWMout,");
   #endif
 
   // Turn on PID
@@ -321,6 +310,25 @@ void loop(){
   Serial.println(output);
   #endif
 
+  #ifdef CSV_PRINTS
+  Serial.print(0);
+  Serial.print(",");
+  Serial.print(idlePID.GetKp());
+  Serial.print(",");
+  Serial.print(idlePID.GetKi());
+  Serial.print(",");
+  Serial.print(idlePID.GetKd());
+  Serial.print(",");
+  Serial.print(TEMP_PIN);
+  Serial.print(",");
+  Serial.print(freq);
+  Serial.print(",");
+  Serial.print(idlePID.GetSetpoint());
+  Serial.print(",");
+  Serial.print(output);
+  Serial.println(",");
+  #endif
+
   #ifdef PID_COLD_LIVE_EDIT
   idlePID.SetTunings(KP_increment, KI_increment, KD_increment, P_ON_M);
   #endif
@@ -354,6 +362,25 @@ void loop(){
         Serial.print(", ");
         Serial.print("PWMout: ");
         Serial.println(output);
+        #endif
+
+        #ifdef CSV_PRINTS
+        Serial.print(1);
+        Serial.print(",");
+        Serial.print(idlePID.GetKp());
+        Serial.print(",");
+        Serial.print(idlePID.GetKi());
+        Serial.print(",");
+        Serial.print(idlePID.GetKd());
+        Serial.print(",");
+        Serial.print(TEMP_PIN);
+        Serial.print(",");
+        Serial.print(freq);
+        Serial.print(",");
+        Serial.print(idlePID.GetSetpoint());
+        Serial.print(",");
+        Serial.print(output);
+        Serial.println(",");
         #endif
 
         ledcWrite(PWM1_Ch, output);
