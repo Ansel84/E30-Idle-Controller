@@ -43,10 +43,11 @@
 #define KI 1
 #define KD 2
 
-// Uncomment below to enable debug prints
+// Uncomment below to enable debug/logging prints
+#define LOG_FILE_HEADER
 #define BASE_LOOP_DEBUG_PRINTS
 // #define INSIDE_PID_DEBUG_PRINTS
-// #define FF_DEBUG_PRINTS
+#define FF_DEBUG_PRINTS
 
 // PID increment values
 // #define KP_increment 0.01
@@ -245,9 +246,27 @@ void setup(){
   ki_warm = 0.50;
   kd_warm = 0;
 
-  kp_cold = 0.10;
+  kp_cold = 0.70;
   ki_cold = 0.50;
   kd_cold = 0;
+
+  // Log File Information Header
+  #ifdef LOG_FILE_HEADER
+  Serial.println("LOG HEADER:");
+  Serial.print("kp_cold, ki_cold, kd_cold: ");
+  Serial.print(kp_cold);
+  Serial.print(", ");
+  Serial.print(ki_cold);
+  Serial.print(", ");
+  Serial.print(kd_cold);
+  Serial.print(", ");
+  Serial.print("kp_warm, ki_warm, kd_warm: ");
+  Serial.print(kp_warm);
+  Serial.print(", ");
+  Serial.print(ki_warm);
+  Serial.print(", ");
+  Serial.println(kd_warm);
+  #endif
 
   // Turn on PID
   idlePID.SetMode(AUTOMATIC);
@@ -294,9 +313,6 @@ void loop(){
   Serial.print(", ");
   Serial.print("inputFreq: ");
   Serial.print(input);
-  Serial.print(", ");
-  Serial.print("setpoint: ");
-  Serial.print(setpoint);
   Serial.print(", ");
   Serial.print("GetsStpoint(): ");
   Serial.print(idlePID.GetSetpoint());
@@ -365,7 +381,7 @@ void loop(){
             if(TEMP_cold()){
               is_interpolating = false;
 
-              idlePID.SetTunings(kp_cold, ki_cold, kd_cold, P_ON_M);
+              idlePID.SetTunings(kp_cold, ki_cold, kd_cold);
             }
             else{
               idlePID.SetTunings(kp_warm, ki_warm, kd_warm);
