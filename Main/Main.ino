@@ -319,7 +319,7 @@ void loop(){
   Serial.print(",");
   Serial.print(idlePID.GetKd());
   Serial.print(",");
-  Serial.print(TEMP_PIN);
+  Serial.print(digitalRead(TEMP_PIN));
   Serial.print(",");
   Serial.print(freq);
   Serial.print(",");
@@ -373,7 +373,7 @@ void loop(){
         Serial.print(",");
         Serial.print(idlePID.GetKd());
         Serial.print(",");
-        Serial.print(TEMP_PIN);
+        Serial.print(digitalRead(TEMP_PIN));
         Serial.print(",");
         Serial.print(freq);
         Serial.print(",");
