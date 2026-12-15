@@ -21,3 +21,10 @@ Rotary encoder: [ECW1J](https://www.bourns.com/docs/product-datasheets/ecw.pdf)
 
 
 ## Example
+The board will fit inside the original enclosure and solder to the original connector. Since the connector is a BMW specific part, it must be repurposed from an existing idle control module. 
+
+Interface board fully assembled:
+![Alt text](https://github.com/Ansel84/E30-Idle-Controller/blob/094f066bdd652b14ba7dbc2abe706b00d11a579e/Images/20250107_222422.jpg)
+
+Idle controller plugged into the car while being monitored over serial USB:
+![Alt text](https://github.com/Ansel84/E30-Idle-Controller/blob/094f066bdd652b14ba7dbc2abe706b00d11a579e/Images/20250111_153217.jpg)
