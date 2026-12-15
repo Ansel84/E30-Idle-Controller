@@ -27,4 +27,4 @@ Interface board fully assembled:
 ![Alt text](https://github.com/Ansel84/E30-Idle-Controller/blob/094f066bdd652b14ba7dbc2abe706b00d11a579e/Images/20250107_222422.jpg)
 
 Idle controller plugged into the car while being monitored over serial USB:
-![Alt text](https://github.com/Ansel84/E30-Idle-Controller/blob/094f066bdd652b14ba7dbc2abe706b00d11a579e/Images/20250111_153217.jpg)
+![Alt text](https://github.com/Ansel84/E30-Idle-Controller/blob/3a7a535c6f47585ca2e94dd1d3b1b6084c873969/Images/20250111_153217.jpg)
